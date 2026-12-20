@@ -74,8 +74,6 @@ public class ItemCatalogController implements Initializable {
     @FXML
     private Button clientAppButton;
     @FXML
-    private Button catalogTab;
-    @FXML
     private ScrollPane adminScroll;
     @FXML
     private Label pageTitle;
@@ -129,12 +127,8 @@ public class ItemCatalogController implements Initializable {
     private Region statusDot;
     @FXML
     private HBox serverStatusPill;
-    
+    @FXML
     private Button browseButton;
-    @FXML
-    private Button addItemButton;
-    @FXML
-    private VBox catalogTable;
     @FXML
     private VBox catalogRows;
     @FXML 

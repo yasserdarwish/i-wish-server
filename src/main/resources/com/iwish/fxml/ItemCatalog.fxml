@@ -39,17 +39,18 @@
             <Label styleClass="admin-sub" text="Server control and item catalog" />
         </VBox>
 
-        <HBox styleClass="status-pill status-running">
+        <HBox fx:id="serverStatusPill" styleClass="status-pill,status-running">
             <Region styleClass="status-dot" />
+            <Label fx:id="serverStatusLabel" text="Running · Port 5005"/>
         </HBox>
 
-        <Button fx:id="startServerButton" contentDisplay="LEFT" onAction="#onStart" styleClass="admin-btn-start" text="Start">
+        <Button fx:id="startServerButton" contentDisplay="LEFT" onAction="#onStart" styleClass="admin-btn-stop" text="Start">
             <graphic>
                 <Region styleClass="icon icon-play" />
             </graphic>
         </Button>
 
-        <Button fx:id="stopServerButton" onAction="#onStop" styleClass="admin-btn-stop" text="Stop" />
+        <Button fx:id="stopServerButton" onAction="#onStop" styleClass="admin-btn-start" text="Stop" />
     </HBox>
 
     <!-- ===== Tabs ===== -->
