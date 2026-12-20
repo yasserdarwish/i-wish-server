@@ -1,4 +1,4 @@
-/* ServerAdminControl.css - screen styles. Everything shared lives in base.css. */
+/* ItemCatalog.css - screen styles. Everything shared lives in base.css. */
 @import "base.css";
 
 .admin-body { -fx-spacing: 18; -fx-padding: 4 0 8 0; }
@@ -18,3 +18,8 @@
 .btn-row-delete:hover { -fx-background-color: #FBEDF0; }
 .form-row { -fx-spacing: 12; -fx-alignment: bottom-left; }
 .form-field { -fx-spacing: 7; -fx-min-width: 220; -fx-pref-width: 220; }
+
+.thumb-sm {
+    -fx-min-width: 42; -fx-pref-width: 42; -fx-max-width: 42;
+    -fx-min-height: 42; -fx-pref-height: 42; -fx-max-height: 42;
+}

@@ -20,6 +20,32 @@
             <artifactId>javafx-fxml</artifactId>
             <version>21.0.9</version>
         </dependency>
+      
+<!-- Database Engine -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derby</artifactId>
+    <version>10.16.1.1</version>
+</dependency>
+
+<!-- Network Server -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derbynet</artifactId>
+    <version>10.16.1.1</version>
+</dependency>
+
+<!-- Network Client -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derbyclient</artifactId>
+    <version>10.16.1.1</version>
+</dependency>
+        <dependency>
+    <groupId>com.oracle.database.jdbc</groupId>
+    <artifactId>ojdbc11</artifactId>
+    <version>21.8.0.0</version>
+</dependency>
     </dependencies>
     <build>
         <plugins>
