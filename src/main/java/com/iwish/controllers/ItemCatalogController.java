@@ -4,8 +4,8 @@
  */
 package com.iwish.controllers;
 
-import com.iwish.DAO.ItemDAO;
 import com.iwish.model.Item;
+import com.iwish.service.ItemService;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -115,7 +115,7 @@ public class ItemCatalogController implements Initializable {
        
        try
        {
-           for(Item item: ItemDAO.getAll())
+           for(Item item: ItemService.getAllItems())
            {
                catalogRows.getChildren().add(buildRows(item));
            }
@@ -216,9 +216,13 @@ public class ItemCatalogController implements Initializable {
         try {
             Path dir = Paths.get("images");
             Files.createDirectories(dir);
-            Path target = dir.resolve(System.currentTimeMillis() + "_" + file.getName());
+            String filename = System.currentTimeMillis() + "_" + file.getName();
+
+            Path target = dir.resolve(filename);
+
             Files.copy(file.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
-            itemImageField.setText(target.toString());
+
+            itemImageField.setText(filename);
         } catch (IOException e) {
             showError("Could not copy image: " + e.getMessage());
         }
@@ -234,19 +238,19 @@ public class ItemCatalogController implements Initializable {
 
         try {
             if (editingItem == null) {
-                ItemDAO.insert(new Item(0, name, price, img, null));   // path = null
+                ItemService.addItem(new Item(0, name, price, img, null));   // path = null
             } else {
                 editingItem.setName(name);
                 editingItem.setPrice(price);
                 editingItem.setImage(img);
-                ItemDAO.update(editingItem);
+                ItemService.updateItem(editingItem);
                 editingItem = null;
                 addItemButton.setText("Add to catalog");
             }
             clearForm();
             refreshCatalog();
         } catch (SQLException e) {
-            showError("ItemDAO error: " + e.getMessage());
+            showError("ItemService error: " + e.getMessage());
         }
     }
     

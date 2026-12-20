@@ -3,9 +3,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
  */
 package com.iwish.controllers;
-
-import com.iwish.DAO.ItemDAO;
 import com.iwish.model.Item;
+import com.iwish.service.ItemService;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
@@ -74,7 +73,7 @@ public class DeleteCatalogItemDialogController implements Initializable {
     @FXML
     private void onDelete(ActionEvent event) {
         try {
-            ItemDAO.delete(item.getId());
+            ItemService.deleteItem(item.getId());
             deleteImageFile(item.getImage()); 
             if (onDeleted != null) onDeleted.run();   // refresh the catalog
             close();
