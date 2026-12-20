@@ -3,8 +3,9 @@
 <?import java.lang.String?>
 <?import java.net.URL?>
 <?import javafx.collections.FXCollections?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
@@ -14,212 +15,136 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox prefHeight="800" prefWidth="1280" styleClass="admin-root" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.controllers.ItemCatalogController">
-  <stylesheets>
-    <URL value="@ItemCatalog.css" />
-  </stylesheets>
+
+    <stylesheets>
+        <URL value="@ItemCatalog.css" />
+    </stylesheets>
+
+    <!-- ===== Header ===== -->
     <HBox fx:id="adminHeader" styleClass="admin-header">
-      <StackPane styleClass="admin-mark">
-          <Region styleClass="icon,icon-server,icon-lg,icon-white" />
+
+        <StackPane styleClass="admin-mark">
+            <Region>
+                <styleClass>
+                    <String fx:value="icon" />
+                    <String fx:value="icon-server" />
+                    <String fx:value="icon-lg" />
+                    <String fx:value="icon-white" />
+                </styleClass>
+            </Region>
         </StackPane>
-      <VBox spacing="2" HBox.hgrow="ALWAYS">
-        <Label fx:id="adminTitle" styleClass="admin-title" text="i-Wish Server Admin" />
-        <Label styleClass="admin-sub" text="Server control, user management, and item catalog" />
-      </VBox>
-      <HBox fx:id="serverStatusPill" styleClass="status-pill,status-stopped">
-        <Region fx:id="statusDot" styleClass="status-dot" />
-        <Label fx:id="serverStatusLabel" text="Running · Port 5005" />
-      </HBox>
-      <Button fx:id="startServerButton" contentDisplay="LEFT" onAction="#btnStartServer" styleClass="admin-btn-stop" text="Start">
-        <graphic>
-          <Region styleClass="icon,icon-play,icon-sm" />
-        </graphic>
-      </Button>
-      <Button fx:id="stopServerButton" onAction="#btnStopServer" styleClass="admin-btn-start" text="Stop" />
-    </HBox>
-    <HBox styleClass="tab-row">
-      <Button fx:id="controlTab" contentDisplay="LEFT" styleClass="tab" text="Control &amp; Users">
-        <graphic>
-            <Region styleClass="icon,icon-server,icon-sm" />
-          </graphic>
-      </Button>
-      <Button fx:id="catalogTab" contentDisplay="LEFT" styleClass="tab,tab-active" text="Item Catalog">
-        <graphic>
-            <Region styleClass="icon,icon-grid,icon-sm" />
-          </graphic>
-      </Button>
-      <Region minWidth="0" HBox.hgrow="ALWAYS" />
-      <Button fx:id="downloadPngsButton" contentDisplay="LEFT" styleClass="tab,tab-accent" text="Download screen PNGs">
-        <graphic>
-            <Region styleClass="icon,icon-grid,icon-sm" />
-          </graphic>
-      </Button>
-      <Button fx:id="clientAppButton" contentDisplay="LEFT" styleClass="tab" text="Client app">
-        <graphic>
-            <Region styleClass="icon,icon-arrow-left,icon-sm" />
-          </graphic>
-      </Button>
-    </HBox>
-    <ScrollPane fx:id="adminScroll" fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" VBox.vgrow="ALWAYS">
-      <content>
-      <VBox styleClass="admin-body">
-      <Label fx:id="pageTitle" styleClass="h1" text="Item Catalog" />
-      <Label fx:id="pageSubtitle" styleClass="subtitle" text="Curate the gifts people can add to their wish lists." />
-      <HBox spacing="18">
-        <VBox maxWidth="320" minWidth="320" prefWidth="320" styleClass="panel">
-          <Label styleClass="h2" text="Add a new item" />
-          <VBox styleClass="field-group">
-            <Label styleClass="field-label" text="Name" />
-            <TextField fx:id="itemNameField" styleClass="text-field" text="Smart Watch" />
-          </VBox>
-          <VBox styleClass="field-group">
-            <Label styleClass="field-label" text="Category" />
-            <ComboBox fx:id="itemCategoryCombo" styleClass="select">
-              <items>
-                <FXCollections fx:factory="observableArrayList">
-                  <String fx:value="Electronics" />
-                  <String fx:value="Travel" />
-                  <String fx:value="Home &amp; Living" />
-                  <String fx:value="Books" />
-                </FXCollections>
-              </items>
-              <value>
-                <String fx:value="Electronics" />
-              </value>
-            </ComboBox>
-          </VBox>
-          <VBox styleClass="field-group">
-            <Label styleClass="field-label" text="Price (USD)" />
-            <TextField fx:id="itemPriceField" styleClass="text-field" text="150.00" />
-          </VBox>
-          <VBox styleClass="field-group">
-            <Label styleClass="field-label" text="Image URL or path" />
-            <TextField fx:id="itemImageField" promptText="https://... or /media/item.webp" styleClass="text-field" />
-          </VBox>
-          <Button fx:id="addItemButton" contentDisplay="LEFT" maxWidth="Infinity" styleClass="btn,btn-primary" text="Add to catalog">
+
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label fx:id="adminTitle" styleClass="admin-title" text="i-Wish Server Admin" />
+            <Label styleClass="admin-sub" text="Server control and item catalog" />
+        </VBox>
+
+        <HBox styleClass="status-pill status-running">
+            <Region styleClass="status-dot" />
+        </HBox>
+
+        <Button fx:id="startServerButton" contentDisplay="LEFT" onAction="#onStart" styleClass="admin-btn-start" text="Start">
             <graphic>
-              <Region styleClass="icon,icon-plus" />
+                <Region styleClass="icon icon-play" />
             </graphic>
-          </Button>
-        </VBox>
-        <VBox styleClass="panel" HBox.hgrow="ALWAYS">
-          <HBox alignment="CENTER_LEFT">
-            <Label styleClass="h2" text="Catalog" HBox.hgrow="ALWAYS" />
-          <HBox prefWidth="260" styleClass="search-wrap">
-            <Region styleClass="icon,icon-search,icon-sm" />
-            <TextField fx:id="catalogSearchField" promptText="Search catalog" styleClass="text-field,search-field" HBox.hgrow="ALWAYS" />
-          </HBox>
-          </HBox>
-          <VBox fx:id="catalogTable">
-          <HBox styleClass="table-head">
-            <Label text="Name" HBox.hgrow="ALWAYS" />
-            <Label minWidth="160" prefWidth="160" text="Category" />
-            <Label minWidth="90" prefWidth="90" text="Price" />
-            <Label minWidth="90" prefWidth="90" text="Actions" />
-          </HBox>
-            <HBox fx:id="itemHeadphones" styleClass="table-row">
-              <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-                <Region styleClass="thumb,thumb-sm,photo-headphones" />
-                <Label styleClass="row-name" text="Wireless Headphones" />
-              </HBox>
-              <Label maxWidth="160" minWidth="160" prefWidth="160" styleClass="tag,tag-electronics" text="Electronics" />
-              <Label minWidth="90" prefWidth="90" styleClass="row-name" text="\$120" />
-              <HBox alignment="CENTER_LEFT" minWidth="90" prefWidth="90" spacing="4">
-                <Button fx:id="editHeadphones" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-pencil" />
-                  </graphic>
-                </Button>
-                <Button fx:id="deleteHeadphones" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-trash" />
-                  </graphic>
-                </Button>
-              </HBox>
-            </HBox>
-            <HBox fx:id="itemBackpack" styleClass="table-row">
-              <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-                <Region styleClass="thumb,thumb-sm,photo-backpack" />
-                <Label styleClass="row-name" text="Travel Backpack" />
-              </HBox>
-              <Label maxWidth="160" minWidth="160" prefWidth="160" styleClass="tag,tag-travel" text="Travel" />
-              <Label minWidth="90" prefWidth="90" styleClass="row-name" text="\$60" />
-              <HBox alignment="CENTER_LEFT" minWidth="90" prefWidth="90" spacing="4">
-                <Button fx:id="editBackpack" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-pencil" />
-                  </graphic>
-                </Button>
-                <Button fx:id="deleteBackpack" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-trash" />
-                  </graphic>
-                </Button>
-              </HBox>
-            </HBox>
-            <HBox fx:id="itemLamp" styleClass="table-row">
-              <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-                <Region styleClass="thumb,thumb-sm,photo-lamp" />
-                <Label styleClass="row-name" text="Brass Desk Lamp" />
-              </HBox>
-              <Label maxWidth="160" minWidth="160" prefWidth="160" styleClass="tag,tag-home" text="Home &amp; Living" />
-              <Label minWidth="90" prefWidth="90" styleClass="row-name" text="\$35" />
-              <HBox alignment="CENTER_LEFT" minWidth="90" prefWidth="90" spacing="4">
-                <Button fx:id="editLamp" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-pencil" />
-                  </graphic>
-                </Button>
-                <Button fx:id="deleteLamp" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-trash" />
-                  </graphic>
-                </Button>
-              </HBox>
-            </HBox>
-            <HBox fx:id="itemBooks" styleClass="table-row">
-              <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-                <Region styleClass="thumb,thumb-sm,photo-books" />
-                <Label styleClass="row-name" text="The Weekend Book Set" />
-              </HBox>
-              <Label maxWidth="160" minWidth="160" prefWidth="160" styleClass="tag,tag-books" text="Books" />
-              <Label minWidth="90" prefWidth="90" styleClass="row-name" text="\$50" />
-              <HBox alignment="CENTER_LEFT" minWidth="90" prefWidth="90" spacing="4">
-                <Button fx:id="editBooks" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-pencil" />
-                  </graphic>
-                </Button>
-                <Button fx:id="deleteBooks" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-trash" />
-                  </graphic>
-                </Button>
-              </HBox>
-            </HBox>
-            <HBox fx:id="itemWatch" styleClass="table-row">
-              <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-                <Region styleClass="thumb,thumb-sm,photo-placeholder" />
-                <Label styleClass="row-name" text="Smart Watch" />
-              </HBox>
-              <Label maxWidth="160" minWidth="160" prefWidth="160" styleClass="tag,tag-electronics" text="Electronics" />
-              <Label minWidth="90" prefWidth="90" styleClass="row-name" text="\$150" />
-              <HBox alignment="CENTER_LEFT" minWidth="90" prefWidth="90" spacing="4">
-                <Button fx:id="editWatch" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-pencil" />
-                  </graphic>
-                </Button>
-                <Button fx:id="deleteWatch" styleClass="btn,btn-ghost">
-                  <graphic>
-                    <Region styleClass="icon,icon-trash" />
-                  </graphic>
-                </Button>
-              </HBox>
-            </HBox>
-          </VBox>
-        </VBox>
-      </HBox>
-      </VBox>
-      </content>
+        </Button>
+
+        <Button fx:id="stopServerButton" onAction="#onStop" styleClass="admin-btn-stop" text="Stop" />
+    </HBox>
+
+    <!-- ===== Tabs ===== -->
+    <HBox styleClass="tab-row">
+        <Button fx:id="catalogTab" contentDisplay="LEFT" text="Item Catalog">
+            <graphic>
+                <Region styleClass="icon icon-grid icon-sm" />
+            </graphic>
+            <styleClass>
+                <String fx:value="tab" />
+                <String fx:value="tab-active" />
+            </styleClass>
+        </Button>
+        <Region minWidth="0" HBox.hgrow="ALWAYS" />
+    </HBox>
+
+    <!-- ===== Body ===== -->
+    <ScrollPane fx:id="adminScroll" fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+        <content>
+            <VBox styleClass="admin-body">
+
+                <Label fx:id="pageTitle" styleClass="h1" text="Item Catalog" />
+                <Label fx:id="pageSubtitle" styleClass="subtitle" text="Create the gifts people can add to their wish lists." />
+
+                <HBox spacing="18">
+
+                    <!-- Add New Item Panel -->
+                    <VBox maxWidth="320" minWidth="320" prefWidth="320" styleClass="panel">
+
+                        <Label styleClass="h2" text="Add a new item" />
+
+                        <VBox styleClass="field-group">
+                            <Label styleClass="field-label" text="Name" />
+                            <TextField fx:id="itemNameField" promptText="e.g. Smart Watch" styleClass="text-field" />
+                            <Label fx:id="nameError" styleClass="error-text" wrapText="true" visible="false" managed="false" />
+                        </VBox>
+
+                        <VBox styleClass="field-group">
+                            <Label styleClass="field-label" text="Price (USD)" />
+                            <TextField fx:id="itemPriceField" promptText="e.g. 150.00" styleClass="text-field" />
+                            <Label fx:id="priceError" styleClass="error-text" wrapText="true" visible="false" managed="false" />
+                        </VBox>
+
+                        <VBox styleClass="field-group">
+                            <Label styleClass="field-label" text="Image" />
+                            <HBox spacing="8">
+                                <TextField fx:id="itemImageField" promptText="https://... or click Browse"
+                                           styleClass="text-field" HBox.hgrow="ALWAYS" />
+                                <Button fx:id="browseButton" onAction="#onBrowseImage" text="Browse" styleClass="btn" />
+                            </HBox>
+                            <Label fx:id="imageError" styleClass="error-text" wrapText="true" visible="false" managed="false" />
+                        </VBox>
+
+                        <Button fx:id="addItemButton" contentDisplay="LEFT" maxWidth="Infinity" onAction="#onAddToCatalog" text="Add to catalog">
+                            <graphic>
+                                <Region styleClass="icon icon-plus" />
+                            </graphic>
+                            <styleClass>
+                                <String fx:value="btn" />
+                                <String fx:value="btn-primary" />
+                            </styleClass>
+                        </Button>
+                    </VBox>
+
+                    <!-- Catalog Panel -->
+                    <VBox styleClass="panel" HBox.hgrow="ALWAYS">
+
+                        <HBox alignment="CENTER_LEFT">
+                            <Label styleClass="h2" text="Catalog" HBox.hgrow="ALWAYS" />
+                        </HBox>
+
+                        <VBox fx:id="catalogTable">
+
+                            <!-- Table header (static) -->
+                          <HBox spacing="24.0">
+                            <Label maxWidth="Infinity" minWidth="0" text="Name" HBox.hgrow="ALWAYS">
+                                <padding>
+                                    <Insets left="56.0" />
+                                </padding>
+                            </Label>
+                            <Label minWidth="120" prefWidth="120" maxWidth="120" text="Price" />
+                            <Label minWidth="120" prefWidth="120" maxWidth="120" text="Actions" />
+                            <styleClass>
+                                <String fx:value="table" />
+                                <String fx:value="table-head" />
+                            </styleClass>
+                        </HBox>
+                            <!-- Rows are added here from the controller -->
+                            <VBox fx:id="catalogRows" />
+
+                        </VBox>
+                    </VBox>
+
+                </HBox>
+            </VBox>
+        </content>
     </ScrollPane>
 </VBox>
