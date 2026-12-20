@@ -748,6 +748,7 @@
     -fx-padding: 10 18 10 18;
     -fx-cursor: hand;
 }
+.admin-btn-stop .icon{-fx-background-color: -ink;}
 .tab-row { -fx-spacing: 10; -fx-alignment: center-left; }
 .tab {
     -fx-background-color: -surface;

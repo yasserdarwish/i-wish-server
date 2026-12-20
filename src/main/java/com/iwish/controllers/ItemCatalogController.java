@@ -4,6 +4,9 @@
  */
 package com.iwish.controllers;
 
+import com.iwish.network.ServerManager;
+
+import javafx.scene.control.ComboBox;
 import com.iwish.model.Item;
 import com.iwish.service.ItemService;
 import java.io.File;
@@ -47,6 +50,7 @@ import javafx.stage.Window;
 /**
  * FXML Controller class
  *
+ * @author Yasser
  * @author malak
  */
 public class ItemCatalogController implements Initializable {
@@ -56,9 +60,19 @@ public class ItemCatalogController implements Initializable {
     @FXML
     private Label adminTitle;
     @FXML
+    private Label serverStatusLabel;
+    @FXML
     private Button startServerButton;
     @FXML
     private Button stopServerButton;
+    @FXML
+    private Button controlTab;
+    @FXML
+    private Button catalogTab;
+    @FXML
+    private Button downloadPngsButton;
+    @FXML
+    private Button clientAppButton;
     @FXML
     private Button catalogTab;
     @FXML
@@ -70,10 +84,52 @@ public class ItemCatalogController implements Initializable {
     @FXML
     private TextField itemNameField;
     @FXML
+    private ComboBox<?> itemCategoryCombo;
+    @FXML
     private TextField itemPriceField;
     @FXML
     private TextField itemImageField;
     @FXML
+    private Button addItemButton;
+    @FXML
+    private TextField catalogSearchField;
+    @FXML
+    private VBox catalogTable;
+    @FXML
+    private HBox itemHeadphones;
+    @FXML
+    private Button editHeadphones;
+    @FXML
+    private Button deleteHeadphones;
+    @FXML
+    private HBox itemBackpack;
+    @FXML
+    private Button editBackpack;
+    @FXML
+    private Button deleteBackpack;
+    @FXML
+    private HBox itemLamp;
+    @FXML
+    private Button editLamp;
+    @FXML
+    private Button deleteLamp;
+    @FXML
+    private HBox itemBooks;
+    @FXML
+    private Button editBooks;
+    @FXML
+    private Button deleteBooks;
+    @FXML
+    private HBox itemWatch;
+    @FXML
+    private Button editWatch;
+    @FXML
+    private Button deleteWatch;
+    @FXML
+    private Region statusDot;
+    @FXML
+    private HBox serverStatusPill;
+    
     private Button browseButton;
     @FXML
     private Button addItemButton;
@@ -88,9 +144,8 @@ public class ItemCatalogController implements Initializable {
     @FXML 
     private Label imageError;
 
-    /**
-     * Initializes the controller class.
-     */
+    ServerManager serverManager = new ServerManager();
+  
     private Item editingItem=null; 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -99,14 +154,42 @@ public class ItemCatalogController implements Initializable {
         itemPriceField.textProperty().addListener((o, a, b) -> hideFieldError(itemPriceField, priceError));
         itemImageField.textProperty().addListener((o, a, b) -> hideFieldError(itemImageField, imageError));
     }    
+  
+    @FXML
+    private void btnStopServer(ActionEvent event) {
+        serverManager.stopServer();
+        
+        startServerButton.getStyleClass().setAll("admin-btn-stop");
+        stopServerButton.getStyleClass().setAll("admin-btn-start");
+        
+        serverStatusPill.getStyleClass().setAll("status-pill","status-stopped");
+        
+        serverStatusLabel.setText("Stopped · Press Start");
+    }
+    
+    
     @FXML
     private void onStart(ActionEvent event) {
-        //TO Do
+        serverManager.startServer();
+        
+        startServerButton.getStyleClass().setAll("admin-btn-start");
+        stopServerButton.getStyleClass().setAll("admin-btn-stop");
+        
+        serverStatusPill.getStyleClass().setAll("status-pill","status-running");
+        
+        serverStatusLabel.setText("Running · Port 5005");
     }
 
     @FXML
     private void onStop(ActionEvent event) {
-           //TO Do
+           serverManager.stopServer();
+        
+        startServerButton.getStyleClass().setAll("admin-btn-stop");
+        stopServerButton.getStyleClass().setAll("admin-btn-start");
+        
+        serverStatusPill.getStyleClass().setAll("status-pill","status-stopped");
+        
+        serverStatusLabel.setText("Stopped · Press Start");
     }
     
    private void refreshCatalog()
