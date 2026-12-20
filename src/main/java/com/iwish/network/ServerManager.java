@@ -39,7 +39,8 @@ public class ServerManager {
                         
                         clientThread.start();
                     } catch (IOException ex) {
-                        System.getLogger(ServerManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                        //System.getLogger(ServerManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                        System.out.println("Socket closed");
                     }
                 }
             });

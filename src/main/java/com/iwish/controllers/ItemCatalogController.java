@@ -4,8 +4,10 @@
  */
 package com.iwish.controllers;
 
+import com.iwish.network.ServerManager;
 import java.net.URL;
 import java.util.ResourceBundle;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
@@ -14,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
@@ -91,6 +94,13 @@ public class ItemCatalogController implements Initializable {
     private Button editWatch;
     @FXML
     private Button deleteWatch;
+    @FXML
+    private Region statusDot;
+    
+    ServerManager serverManager = new ServerManager();
+    @FXML
+    private HBox serverStatusPill;
+    
 
     /**
      * Initializes the controller class.
@@ -99,5 +109,29 @@ public class ItemCatalogController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         // TODO
     }    
+
+    @FXML
+    private void btnStartServer(ActionEvent event) {
+        serverManager.startServer();
+        
+        startServerButton.getStyleClass().setAll("admin-btn-start");
+        stopServerButton.getStyleClass().setAll("admin-btn-stop");
+        
+        serverStatusPill.getStyleClass().setAll("status-pill","status-running");
+        
+        serverStatusLabel.setText("Running · Port 5005");
+    }
+
+    @FXML
+    private void btnStopServer(ActionEvent event) {
+        serverManager.stopServer();
+        
+        startServerButton.getStyleClass().setAll("admin-btn-stop");
+        stopServerButton.getStyleClass().setAll("admin-btn-start");
+        
+        serverStatusPill.getStyleClass().setAll("status-pill","status-stopped");
+        
+        serverStatusLabel.setText("Stopped · Press Start");
+    }
     
 }
