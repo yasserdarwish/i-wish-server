@@ -4,15 +4,20 @@
  */
 package com.iwish.network;
 
+import com.iwish.model.Request;
+import com.iwish.model.Response;
+
 /**
  *
  * @author Yasser
  */
 public class RequestRouter {
-    private String request;
-    
-    public RequestRouter(String request){
-        this.request = request;
+   
+    public static Response router(Request request){
+        switch (request.getType()){
+            default:
+                return new Response(false, "Request Failed", null);
+        }
     }
     
 }

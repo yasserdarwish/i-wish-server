@@ -4,6 +4,9 @@
  */
 package com.iwish.network;
 
+import com.iwish.model.Request;
+import com.iwish.model.Response;
+import com.iwish.util.JsonUtil;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -32,7 +35,10 @@ public class ClientHandler implements Runnable {
             String json;
             
             while ((json = input.readLine()) != null){
+                Request request = JsonUtil.fromJson(json, Request.class);
+                Response response = RequestRouter.router(request);
                 
+                output.println(JsonUtil.toJson(response));
             }
             
         } catch (IOException ex) {
