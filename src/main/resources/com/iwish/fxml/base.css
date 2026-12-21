@@ -121,6 +121,7 @@
 .icon-arrow-left { -fx-shape: "M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"; }
 .icon-lock { -fx-shape: "M6 10h12v12H6zM9 10V7a3 3 0 016 0v3h-2V7a1 1 0 00-2 0v3z"; }
 .icon-play { -fx-shape: "M8 5v14l11-7z"; }
+.icon-play-outline { -fx-shape: "M8 5 L19 12 L8 19 Z M10.6 9.2 L10.6 14.8 L15.9 12 Z"; }
 .icon-grid { -fx-shape: "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"; }
 .icon-send { -fx-shape: "M2 21l21-9L2 3v7l15 2-15 2z"; }
 .icon-sparkle { -fx-shape: "M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"; }
@@ -730,25 +731,25 @@
 .status-stopped .status-dot { -fx-background-color: -danger; }
 .status-stopped .label { -fx-font-size: 12.5; -fx-font-weight: bold; -fx-text-fill: -danger; }
 .admin-btn-start {
-    -fx-background-color: rgba(255, 255, 255, 0.22);
-    -fx-text-fill: #FFFFFF;
-    -fx-background-radius: 10;
-    -fx-font-size: 13;
-    -fx-font-weight: bold;
-    -fx-padding: 10 18 10 18;
-    -fx-cursor: hand;
-}
-.admin-btn-start .icon { -fx-background-color: #FFFFFF; }
-.admin-btn-stop {
     -fx-background-color: #FFFFFF;
-    -fx-text-fill: -ink;
-    -fx-background-radius: 10;
-    -fx-font-size: 13;
+    -fx-text-fill: -plum-800;
+    -fx-background-radius: 14;
+    -fx-font-size: 14;
     -fx-font-weight: bold;
-    -fx-padding: 10 18 10 18;
+    -fx-padding: 12 22 12 22;
     -fx-cursor: hand;
 }
-.admin-btn-stop .icon{-fx-background-color: -ink;}
+.admin-btn-start .icon { -fx-background-color: -plum-800; }
+.admin-btn-stop {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-text-fill: rgba(255, 255, 255, 0.62);
+    -fx-background-radius: 14;
+    -fx-font-size: 14;
+    -fx-font-weight: bold;
+    -fx-padding: 12 22 12 22;
+    -fx-cursor: hand;
+}
+.admin-btn-stop .icon{-fx-background-color: rgba(255, 255, 255, 0.62);}
 .tab-row { -fx-spacing: 10; -fx-alignment: center-left; }
 .tab {
     -fx-background-color: -surface;

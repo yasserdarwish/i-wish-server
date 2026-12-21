@@ -42,13 +42,13 @@
             <Label fx:id="serverStatusLabel" text="Stopped · Press Start" />
         </HBox>
 
-        <Button fx:id="startServerButton" contentDisplay="LEFT" onAction="#onStart" styleClass="admin-btn-stop" text="Start">
+        <Button fx:id="startServerButton" contentDisplay="LEFT" onAction="#onStart" styleClass="admin-btn-start" text="Start">
             <graphic>
-                <Region styleClass="icon,icon-play,icon-sm" />
+                <Region styleClass="icon,icon-play-outline,icon-sm" />
             </graphic>
         </Button>
 
-        <Button fx:id="stopServerButton" onAction="#onStop" styleClass="admin-btn-start" text="Stop" />
+        <Button fx:id="stopServerButton" onAction="#onStop" styleClass="admin-btn-stop" text="Stop" />
     </HBox>
 
     <!-- ===== Tabs ===== -->

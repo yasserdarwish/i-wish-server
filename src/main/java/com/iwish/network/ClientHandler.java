@@ -28,6 +28,13 @@ public class ClientHandler implements Runnable {
         try {
             BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             PrintWriter output = new PrintWriter(socket.getOutputStream());
+            
+            String json;
+            
+            while ((json = input.readLine()) != null){
+                
+            }
+            
         } catch (IOException ex) {
             System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }finally{

@@ -124,8 +124,8 @@ public class ItemCatalogController implements Initializable {
     private void onStart(ActionEvent event) {
         serverManager.startServer();
         
-        startServerButton.getStyleClass().setAll("admin-btn-start");
-        stopServerButton.getStyleClass().setAll("admin-btn-stop");
+        startServerButton.getStyleClass().setAll("admin-btn-stop");
+        stopServerButton.getStyleClass().setAll("admin-btn-start");
         
         serverStatusPill.getStyleClass().setAll("status-pill","status-running");
         
@@ -136,8 +136,8 @@ public class ItemCatalogController implements Initializable {
     private void onStop(ActionEvent event) {
            serverManager.stopServer();
         
-        startServerButton.getStyleClass().setAll("admin-btn-stop");
-        stopServerButton.getStyleClass().setAll("admin-btn-start");
+        startServerButton.getStyleClass().setAll("admin-btn-start");
+        stopServerButton.getStyleClass().setAll("admin-btn-stop");
         
         serverStatusPill.getStyleClass().setAll("status-pill","status-stopped");
         
