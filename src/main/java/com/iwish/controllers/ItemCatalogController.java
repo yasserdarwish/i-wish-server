@@ -19,6 +19,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.sql.SQLException;
 import java.util.ResourceBundle;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -54,7 +55,8 @@ import javafx.stage.Window;
  * @author malak
  */
 public class ItemCatalogController implements Initializable {
-
+    @FXML
+    private VBox root;
     @FXML
     private HBox adminHeader;
     @FXML
@@ -66,13 +68,7 @@ public class ItemCatalogController implements Initializable {
     @FXML
     private Button stopServerButton;
     @FXML
-    private Button controlTab;
-    @FXML
     private Button catalogTab;
-    @FXML
-    private Button downloadPngsButton;
-    @FXML
-    private Button clientAppButton;
     @FXML
     private ScrollPane adminScroll;
     @FXML
@@ -82,49 +78,13 @@ public class ItemCatalogController implements Initializable {
     @FXML
     private TextField itemNameField;
     @FXML
-    private ComboBox<?> itemCategoryCombo;
-    @FXML
     private TextField itemPriceField;
     @FXML
     private TextField itemImageField;
     @FXML
     private Button addItemButton;
     @FXML
-    private TextField catalogSearchField;
-    @FXML
     private VBox catalogTable;
-    @FXML
-    private HBox itemHeadphones;
-    @FXML
-    private Button editHeadphones;
-    @FXML
-    private Button deleteHeadphones;
-    @FXML
-    private HBox itemBackpack;
-    @FXML
-    private Button editBackpack;
-    @FXML
-    private Button deleteBackpack;
-    @FXML
-    private HBox itemLamp;
-    @FXML
-    private Button editLamp;
-    @FXML
-    private Button deleteLamp;
-    @FXML
-    private HBox itemBooks;
-    @FXML
-    private Button editBooks;
-    @FXML
-    private Button deleteBooks;
-    @FXML
-    private HBox itemWatch;
-    @FXML
-    private Button editWatch;
-    @FXML
-    private Button deleteWatch;
-    @FXML
-    private Region statusDot;
     @FXML
     private HBox serverStatusPill;
     @FXML
@@ -141,26 +101,24 @@ public class ItemCatalogController implements Initializable {
     ServerManager serverManager = new ServerManager();
   
     private Item editingItem=null; 
+    
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         refreshCatalog();
         itemNameField.textProperty().addListener((o, a, b) -> hideFieldError(itemNameField, nameError));
         itemPriceField.textProperty().addListener((o, a, b) -> hideFieldError(itemPriceField, priceError));
         itemImageField.textProperty().addListener((o, a, b) -> hideFieldError(itemImageField, imageError));
+        
+        Platform.runLater(() -> {
+            Stage stage = (Stage) root.getScene().getWindow();
+            stage.setOnCloseRequest(event -> {
+                if (serverManager != null){
+                    serverManager.stopServer();
+                }
+                Platform.exit();
+            });
+        });
     }    
-  
-    @FXML
-    private void btnStopServer(ActionEvent event) {
-        serverManager.stopServer();
-        
-        startServerButton.getStyleClass().setAll("admin-btn-stop");
-        stopServerButton.getStyleClass().setAll("admin-btn-start");
-        
-        serverStatusPill.getStyleClass().setAll("status-pill","status-stopped");
-        
-        serverStatusLabel.setText("Stopped · Press Start");
-    }
-    
     
     @FXML
     private void onStart(ActionEvent event) {
