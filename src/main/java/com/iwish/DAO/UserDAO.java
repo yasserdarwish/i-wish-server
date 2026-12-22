@@ -25,9 +25,11 @@ public class UserDAO {
             preparedStatement.setString(1, user.getUserName());
             preparedStatement.setString(2, user.getEmail());
             preparedStatement.setString(3, user.getPassword());
-            ResultSet resultSet = preparedStatement.executeQuery();
             
-            newUser = new User(resultSet.getString("username"), resultSet.getString("email"), "", "user");
+            try(ResultSet resultSet = preparedStatement.executeQuery()){
+                newUser = new User(resultSet.getString("username"), resultSet.getString("email"), "", "user");
+            }
+            
         } catch (SQLException ex) {
             System.getLogger(UserDAO.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
