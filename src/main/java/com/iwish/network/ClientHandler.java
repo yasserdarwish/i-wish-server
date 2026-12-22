@@ -4,6 +4,9 @@
  */
 package com.iwish.network;
 
+import com.iwish.model.Request;
+import com.iwish.model.Response;
+import com.iwish.util.JsonUtil;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -28,6 +31,16 @@ public class ClientHandler implements Runnable {
         try {
             BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             PrintWriter output = new PrintWriter(socket.getOutputStream());
+            
+            String json;
+            
+            while ((json = input.readLine()) != null){
+                Request request = JsonUtil.fromJson(json, Request.class);
+                Response response = RequestRouter.router(request);
+                
+                output.println(JsonUtil.toJson(response));
+            }
+            
         } catch (IOException ex) {
             System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }finally{

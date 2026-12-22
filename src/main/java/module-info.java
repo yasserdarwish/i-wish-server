@@ -5,6 +5,8 @@ module com.iwish {
 
     requires java.sql;
     requires org.apache.derby.server;
+    
+    requires com.google.gson;
   
     opens com.iwish to javafx.fxml;
     opens com.iwish.controllers to javafx.fxml;
