@@ -43,7 +43,7 @@ public class ItemDAO {
     public static void insert(Item i) throws SQLException {
         String sql = "INSERT INTO Item(name,price, image, path) VALUES(?,?,?,?)";
         try (Connection c = getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, i.getName());
             ps.setDouble(2, i.getPrice());
             ps.setString(3, i.getImage());
@@ -55,7 +55,7 @@ public class ItemDAO {
     // UPDATE
     public static void update(Item i) throws SQLException {
         String sql = "UPDATE Item SET name=?, price=?, image=? WHERE id=?";
-        try (Connection c =getConnection();
+        try (Connection c = getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, i.getName());
             ps.setDouble(2, i.getPrice());
