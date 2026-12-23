@@ -28,6 +28,6 @@ public class JsonUtil {
     }
 
     public static JsonElement toJsonTree(Object object) {
-        return gson.toJsonTree(object);
+    return gson.toJsonTree(object);
     }
 }

@@ -10,8 +10,10 @@ import com.iwish.model.Request;
 import com.iwish.model.Response;
 import com.iwish.service.FriendshipService;
 import com.iwish.service.ItemService;
-import com.iwish.util.JsonUtil;
 import java.sql.SQLException;
+import com.iwish.model.User;
+import com.iwish.service.AuthService;
+import com.iwish.util.JsonUtil;
 
 /**
  *
@@ -172,10 +174,12 @@ public class RequestRouter {
                     System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                 }
             }
-
+            case REGISTER:
+                User user = JsonUtil.fromJson(request.getData(), User.class);
+                return AuthService.register(user);
             default:
                 return new Response(false, "Request Failed", null);
+    
         }
-    }
-
+        }
 }
