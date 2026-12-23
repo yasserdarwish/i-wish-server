@@ -44,12 +44,14 @@ public class ClientHandler implements Runnable {
             }
             
         } catch (IOException ex) {
-            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            //System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            System.out.println("Client disconnected.");
         }finally{
             try {
                 socket.close();
             } catch (IOException ex) {
-                System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                //System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                  System.err.println("Error closing client socket.");
             }
         }
     }

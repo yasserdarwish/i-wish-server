@@ -75,7 +75,7 @@ public class FriendshipDAO {
                 + "WHEN f.requester = ? THEN f.receiver "
                 + "ELSE f.requester END "
                 + "WHERE (f.requester = ? OR f.receiver = ?) "
-                + "AND f.status = 'ACCEPTED'";
+                + "AND f.status = 'accepted'";
 
         try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -122,5 +122,39 @@ public class FriendshipDAO {
         }
 
         return false;
+    }
+    
+     public static List<User> getFriendRequests(String username)
+            throws SQLException {
+
+        List<User> requests = new ArrayList<>();
+
+        String sql = "SELECT u.username, u.email, u.type "
+                + "FROM Users u "
+                + "JOIN Friendship f "
+                + "ON u.username = f.requester "
+                + "WHERE f.receiver = ? "
+                + "AND f.status = 'pending'";
+
+        try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    User user = new User();
+
+                    user.setUserName(rs.getString("username"));
+                    user.setEmail(rs.getString("email"));
+                    user.setUserType(rs.getString("type"));
+
+                    requests.add(user);
+                }
+            }
+        }
+
+        return requests;
     }
 }
