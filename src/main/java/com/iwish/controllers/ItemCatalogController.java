@@ -274,7 +274,7 @@ public class ItemCatalogController implements Initializable {
         FileChooser fc = new FileChooser();
         fc.setTitle("Choose item image");
         fc.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"));
+                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif","*.webp"));
 
         File file = fc.showOpenDialog(itemImageField.getScene().getWindow());
         if (file == null) {

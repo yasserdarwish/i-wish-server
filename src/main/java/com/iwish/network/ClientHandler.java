@@ -30,7 +30,7 @@ public class ClientHandler implements Runnable {
         
         try {
             BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            PrintWriter output = new PrintWriter(socket.getOutputStream());
+            PrintWriter output = new PrintWriter(socket.getOutputStream(),true); // added flush=true
             
             String json;
             
