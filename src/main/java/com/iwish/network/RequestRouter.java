@@ -174,12 +174,18 @@ public class RequestRouter {
                     System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                 }
             }
-            case REGISTER:
+            // ================= AUTH =================
+            case REGISTER: {
                 User user = JsonUtil.fromJson(request.getData(), User.class);
                 return AuthService.register(user);
+            }
+            case LOGIN: {
+                User user = JsonUtil.fromJson(request.getData(), User.class);
+                return AuthService.signin(user);
+            }
             default:
                 return new Response(false, "Request Failed", null);
-    
+
         }
-        }
+    }
 }

@@ -27,5 +27,15 @@ public class Request {
     public JsonObject getData() {
         return data;
     }
+
+    public void setType(RequestType type) {
+        this.type = type;
+    }
+
+    public void setData(JsonObject data) {
+        this.data = data;
+    }
+    
+    
     
 }
