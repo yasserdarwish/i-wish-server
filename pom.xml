@@ -1,5 +1,5 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.iwish</groupId>
     <artifactId>i-wish-server</artifactId>
@@ -11,11 +11,6 @@
     </properties>
     <dependencies>
         <dependency>
-            <groupId>com.google.code.gson</groupId>
-            <artifactId>gson</artifactId>
-            <version>2.13.2</version>
-        </dependency>
-        <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>21.0.9</version>
@@ -25,31 +20,55 @@
             <artifactId>javafx-fxml</artifactId>
             <version>21.0.9</version>
         </dependency>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.14.0</version>
+            <type>jar</type>
+        </dependency>
       
-        <!-- Database Engine -->
-        <dependency>
-            <groupId>org.apache.derby</groupId>
-            <artifactId>derby</artifactId>
-            <version>10.16.1.1</version>
-        </dependency>
+<!-- Database Engine -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derby</artifactId>
+    <version>10.16.1.1</version>
+</dependency>
 
-        <!-- Network Server -->
-        <dependency>
-            <groupId>org.apache.derby</groupId>
-            <artifactId>derbynet</artifactId>
-            <version>10.16.1.1</version>
-        </dependency>
+<!-- Network Server -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derbynet</artifactId>
+    <version>10.16.1.1</version>
+</dependency>
 
-        <!-- Network Client -->
+<!-- Network Client -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derbyclient</artifactId>
+    <version>10.16.1.1</version>
+</dependency>
         <dependency>
-            <groupId>org.apache.derby</groupId>
-            <artifactId>derbyclient</artifactId>
-            <version>10.16.1.1</version>
+    <groupId>com.oracle.database.jdbc</groupId>
+    <artifactId>ojdbc11</artifactId>
+    <version>21.8.0.0</version>
+</dependency>
+        <dependency>
+            <groupId>org.projectodd.openwhisk</groupId>
+            <artifactId>functions</artifactId>
+            <version>0.3</version>
+            <type>jar</type>
         </dependency>
         <dependency>
-            <groupId>com.oracle.database.jdbc</groupId>
-            <artifactId>ojdbc11</artifactId>
-            <version>21.8.0.0</version>
+            <groupId>org.http4k</groupId>
+            <artifactId>http4k-format-gson</artifactId>
+            <version>6.15.1.0</version>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>tk.pratanumandal</groupId>
+            <artifactId>unique4j</artifactId>
+            <version>1.4</version>
+            <type>jar</type>
         </dependency>
     </dependencies>
     <build>
@@ -99,11 +118,11 @@
                         <id>ide-profile</id>
                         <configuration>
                             <options>
-                                <option>${profiler.jvmargs.arg1}</option>
-                                <option>${profiler.jvmargs.arg2}</option>
-                                <option>${profiler.jvmargs.arg3}</option>
-                                <option>${profiler.jvmargs.arg4}</option>
-                                <option>${profiler.jvmargs.arg5}</option>
+				<option>${profiler.jvmargs.arg1}</option>
+				<option>${profiler.jvmargs.arg2}</option>
+				<option>${profiler.jvmargs.arg3}</option>
+				<option>${profiler.jvmargs.arg4}</option>
+				<option>${profiler.jvmargs.arg5}</option>
                             </options>
                         </configuration>
                     </execution>

@@ -10,8 +10,10 @@ import com.iwish.util.JsonUtil;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 
 /**
  *
@@ -23,7 +25,7 @@ public class ClientHandler implements Runnable {
     //Initialized value is visible to the other threads during our test.
     private volatile PrintWriter output;
     private String username;
-  
+
     public ClientHandler(Socket socket) {
         this.socket = socket;
     }
@@ -31,15 +33,15 @@ public class ClientHandler implements Runnable {
 
     public synchronized boolean sendResponse(Response response) {
 
-    if (output == null) {
-        return false;
-    }
+        if (output == null) {
+            return false;
+        }
 
-    output.println(JsonUtil.toJson(response));
+        output.println(JsonUtil.toJson(response));
 //return true if no errors 
 //check error to detect problem since PrintWriter doesn't throw exceptions
-    return !output.checkError();
-}
+        return !output.checkError();
+    }
 //allows other classes to identify which user made a request.
 
     public String getUsername() {
@@ -73,9 +75,13 @@ public class ClientHandler implements Runnable {
     public void run() {
 
         try {
-            BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            output = new PrintWriter(socket.getOutputStream(), true);//automatic flush since we are using buffer
+            BufferedReader input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(),
+                            StandardCharsets.UTF_8));
 
+            output = new PrintWriter(
+                    new OutputStreamWriter(socket.getOutputStream(),
+                            StandardCharsets.UTF_8), true);
             String json;
 
             while ((json = input.readLine()) != null) {

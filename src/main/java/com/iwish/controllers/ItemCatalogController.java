@@ -4,10 +4,13 @@
  */
 package com.iwish.controllers;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.iwish.network.ServerManager;
-
 import javafx.scene.control.ComboBox;
 import com.iwish.model.Item;
+import com.iwish.model.Response;
 import com.iwish.service.ItemService;
 import java.io.File;
 import java.io.IOException;
@@ -55,6 +58,7 @@ import javafx.stage.Window;
  * @author malak
  */
 public class ItemCatalogController implements Initializable {
+
     @FXML
     private VBox root;
     @FXML
@@ -91,75 +95,100 @@ public class ItemCatalogController implements Initializable {
     private Button browseButton;
     @FXML
     private VBox catalogRows;
-    @FXML 
+    @FXML
     private Label nameError;
-    @FXML 
+    @FXML
     private Label priceError;
-    @FXML 
+    @FXML
     private Label imageError;
 
     ServerManager serverManager = new ServerManager();
-  
-    private Item editingItem=null; 
-    
+
+    private Item editingItem = null;
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        refreshCatalog();
-        itemNameField.textProperty().addListener((o, a, b) -> hideFieldError(itemNameField, nameError));
-        itemPriceField.textProperty().addListener((o, a, b) -> hideFieldError(itemPriceField, priceError));
-        itemImageField.textProperty().addListener((o, a, b) -> hideFieldError(itemImageField, imageError));
-        
+         updateServerControls(true);
         Platform.runLater(() -> {
             Stage stage = (Stage) root.getScene().getWindow();
             stage.setOnCloseRequest(event -> {
-                if (serverManager != null){
+                if (serverManager != null) {
                     serverManager.stopServer();
+                    return;
                 }
                 Platform.exit();
             });
         });
-    }    
-    
+
+    }
+
+    private void updateServerControls(boolean stopped) {
+
+        // Disable the entire catalog
+        catalogTable.setDisable(stopped);
+        itemNameField.setDisable(stopped);
+        itemPriceField.setDisable(stopped);
+        itemImageField.setDisable(stopped);
+        browseButton.setDisable(stopped);
+        addItemButton.setDisable(stopped);
+    }
+
     @FXML
     private void onStart(ActionEvent event) {
         serverManager.startServer();
-        
+        updateServerControls(false);
         startServerButton.getStyleClass().setAll("admin-btn-stop");
         stopServerButton.getStyleClass().setAll("admin-btn-start");
-        
-        serverStatusPill.getStyleClass().setAll("status-pill","status-running");
-        
+        serverStatusPill.getStyleClass().setAll("status-pill", "status-running");
+
         serverStatusLabel.setText("Running · Port 5005");
+        refreshCatalog();
+        itemNameField.textProperty().addListener((o, a, b) -> hideFieldError(itemNameField, nameError));
+        itemPriceField.textProperty().addListener((o, a, b) -> hideFieldError(itemPriceField, priceError));
+        itemImageField.textProperty().addListener((o, a, b) -> hideFieldError(itemImageField, imageError));
     }
 
     @FXML
     private void onStop(ActionEvent event) {
-           serverManager.stopServer();
-        
+        serverManager.stopServer();
+        updateServerControls(true);
         startServerButton.getStyleClass().setAll("admin-btn-start");
         stopServerButton.getStyleClass().setAll("admin-btn-stop");
-        
-        serverStatusPill.getStyleClass().setAll("status-pill","status-stopped");
-        
+
+        serverStatusPill.getStyleClass().setAll("status-pill", "status-stopped");
+
         serverStatusLabel.setText("Stopped · Press Start");
     }
-    
-   private void refreshCatalog()
-   {
-       catalogRows.getChildren().clear();
-       
-       try
-       {
-           for(Item item: ItemService.getAllItems())
-           {
-               catalogRows.getChildren().add(buildRows(item));
-           }
-       } catch (SQLException ex) {
+
+    private void refreshCatalog() {
+        catalogRows.getChildren().clear();
+
+        Response response;
+        try {
+            response = ItemService.getAllItems();
+            if (response.isSuccess()) {
+
+                JsonArray itemsArray = response.getData().getAsJsonArray("items");
+
+                for (JsonElement element : itemsArray) {
+
+                    Item item = new Gson().fromJson(element, Item.class);
+
+                    catalogRows.getChildren().add(buildRows(item));
+                }
+
+            } else {
+
+                showError(response.getMessage());
+
+            }
+        } catch (SQLException ex) {
             System.getLogger(ItemCatalogController.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
-   }
-   private HBox buildRows(Item item)
-    {
+
+    }
+
+    private HBox buildRows(Item item) {
         Label name = new Label(item.getName());
         name.setAlignment(Pos.CENTER_LEFT);
 
@@ -196,103 +225,116 @@ public class ItemCatalogController implements Initializable {
         row.getStyleClass().add("table-row");
         return row;
     }
+
     private void deleteItem(Item item) {
-    try {
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/com/iwish/fxml/DeleteCatalogItemDialog.fxml")); 
-        Parent root = loader.load();
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/iwish/fxml/DeleteCatalogItemDialog.fxml"));
+            Parent root = loader.load();
 
-        DeleteCatalogItemDialogController dialog = loader.getController();
-        dialog.setItem(item, () -> {
-            // runs after a successful delete
-            if (editingItem != null && editingItem.getId() == item.getId()) {
-                editingItem = null;
-                addItemButton.setText("Add to catalog");
-                clearForm();
-            }
-            refreshCatalog();
-        });
+            DeleteCatalogItemDialogController dialog = loader.getController();
+            dialog.setItem(item, () -> {
+                // runs after a successful delete
+                if (editingItem != null && editingItem.getId() == item.getId()) {
+                    editingItem = null;
+                    addItemButton.setText("Add to catalog");
+                    clearForm();
+                }
+                refreshCatalog();
+            });
 
-        Stage stage = new Stage(StageStyle.TRANSPARENT);
-        stage.initModality(Modality.APPLICATION_MODAL);   // blocks the catalog window
-        Window owner = itemNameField.getScene().getWindow();
-        stage.setOnShown(e -> {
-            stage.setX(owner.getX() + (owner.getWidth()  - stage.getWidth())  / 2);
-            stage.setY(owner.getY() + (owner.getHeight() - stage.getHeight()) / 2);
-        });
-        stage.initOwner(owner);
-        Scene scene = new Scene(root);
-        scene.setFill(Color.TRANSPARENT);
-        stage.setScene(scene);
-        
-        stage.showAndWait();
-    } catch (IOException e) {
-        showError("Could not open the dialog: " + e.getMessage());
+            Stage stage = new Stage(StageStyle.TRANSPARENT);
+            stage.initModality(Modality.APPLICATION_MODAL);   // blocks the catalog window
+            Window owner = itemNameField.getScene().getWindow();
+            stage.setOnShown(e -> {
+                stage.setX(owner.getX() + (owner.getWidth() - stage.getWidth()) / 2);
+                stage.setY(owner.getY() + (owner.getHeight() - stage.getHeight()) / 2);
+            });
+            stage.initOwner(owner);
+            Scene scene = new Scene(root);
+            scene.setFill(Color.TRANSPARENT);
+            stage.setScene(scene);
+
+            stage.showAndWait();
+        } catch (IOException e) {
+            showError("Could not open the dialog: " + e.getMessage());
+        }
     }
-}
-    private void editItem(Item item)
-    {
+
+    private void editItem(Item item) {
         editingItem = item;
         itemNameField.setText(item.getName());
         itemPriceField.setText(String.valueOf(item.getPrice()));
         itemImageField.setText(item.getImage() == null ? "" : item.getImage());
         addItemButton.setText("Save changes");
     }
+
     @FXML
     private void onBrowseImage(ActionEvent event) {
-         FileChooser fc = new FileChooser();
+        FileChooser fc = new FileChooser();
         fc.setTitle("Choose item image");
         fc.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"));
+                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif","*.webp"));
 
         File file = fc.showOpenDialog(itemImageField.getScene().getWindow());
-        if (file == null) return;   // admin pressed Cancel
-
+        if (file == null) {
+            return;   // admin pressed Cancel
+        }
         try {
             Path dir = Paths.get("images");
             Files.createDirectories(dir);
-            String filename = System.currentTimeMillis() + "_" + file.getName();
-
-            Path target = dir.resolve(filename);
-
+            Path target = dir.resolve(System.currentTimeMillis() + "_" + file.getName());
             Files.copy(file.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
-
-            itemImageField.setText(filename);
+            itemImageField.setText(target.toString());
         } catch (IOException e) {
             showError("Could not copy image: " + e.getMessage());
         }
     }
+
     @FXML
     private void onAddToCatalog(ActionEvent event) {
-        
-        if(!validateFields()) return;
+
+        if (!validateFields()) {
+            return;
+        }
         String name = itemNameField.getText().trim();
         String img = itemImageField.getText().trim();
-        double price=Double.parseDouble(itemPriceField.getText().trim());
-        
-
+        double price = Double.parseDouble(itemPriceField.getText().trim());
+        Response response;
         try {
             if (editingItem == null) {
-                ItemService.addItem(new Item(0, name, price, img, null));   // path = null
+                response = ItemService.addItem(
+                        new Item(0, name, price, img, null)
+                );
             } else {
+
                 editingItem.setName(name);
                 editingItem.setPrice(price);
                 editingItem.setImage(img);
-                ItemService.updateItem(editingItem);
+
+                response = ItemService.updateItem(editingItem);
+            }
+            if (response.isSuccess()) {
+
                 editingItem = null;
                 addItemButton.setText("Add to catalog");
+
+                clearForm();
+                refreshCatalog();
+
+            } else {
+
+                showError(response.getMessage());
             }
-            clearForm();
-            refreshCatalog();
-        } catch (SQLException e) {
-            showError("ItemService error: " + e.getMessage());
+
+        } catch (Exception e) {
+
+            showError("An unexpected error occurred. Please try again.");
+            e.printStackTrace();
         }
     }
-    
-    
-    
-     // ---------- HELPERS ----------
-    
+
+    // ---------- HELPERS ----------
     private Button iconButton(String iconClass, String variantClass) {
         Region icon = new Region();
         icon.getStyleClass().addAll("icon", iconClass);
@@ -302,118 +344,141 @@ public class ItemCatalogController implements Initializable {
         b.getStyleClass().addAll("btn", variantClass);
         return b;
     }
+
     private void clearForm() {
         itemNameField.clear();
         itemPriceField.clear();
         itemImageField.clear();
     }
+
     private StackPane buildThumb(String path) {
-    final double SIZE = 44;
+        final double SIZE = 44;
 
-    StackPane box = new StackPane();
-    box.setMinSize(SIZE, SIZE);
-    box.setPrefSize(SIZE, SIZE);
-    box.setMaxSize(SIZE, SIZE);
-    box.setStyle("-fx-background-color: #f1ecfb; -fx-background-radius: 10;");
+        StackPane box = new StackPane();
+        box.setMinSize(SIZE, SIZE);
+        box.setPrefSize(SIZE, SIZE);
+        box.setMaxSize(SIZE, SIZE);
+        box.setStyle("-fx-background-color: #f1ecfb; -fx-background-radius: 10;");
 
-    Image img = loadImage(path, SIZE);
-    if (img != null) {
-        ImageView iv = new ImageView(img);
-        iv.setFitWidth(SIZE);
-        iv.setFitHeight(SIZE);
-        iv.setPreserveRatio(true);
+        Image img = loadImage(path, SIZE);
+        if (img != null) {
+            ImageView iv = new ImageView(img);
+            iv.setFitWidth(SIZE);
+            iv.setFitHeight(SIZE);
+            iv.setPreserveRatio(true);
 
-        Rectangle clip = new Rectangle(SIZE, SIZE);  
-        clip.setArcWidth(20);
-        clip.setArcHeight(20);
-        box.setClip(clip);
+            Rectangle clip = new Rectangle(SIZE, SIZE);
+            clip.setArcWidth(20);
+            clip.setArcHeight(20);
+            box.setClip(clip);
 
-        box.getChildren().add(iv);
-        img.errorProperty().addListener((o, was, isError) -> {
-            if (isError) box.getChildren().clear();   
-        });
-        
+            box.getChildren().add(iv);
+            img.errorProperty().addListener((o, was, isError) -> {
+                if (isError) {
+                    box.getChildren().clear();
+                }
+            });
+
+        }
+        if (img != null && img.isError()) {
+            return box;
+        }
+        return box;
     }
-    if (img != null && img.isError()) return box;   
-    return box;
-}
+
     private Image loadImage(String s, double size) {
-        if (s == null || s.isBlank()) return null;
+        if (s == null || s.isBlank()) {
+            return null;
+        }
 
         String url;
         if (s.startsWith("http")) {
-            url = s;                                 
+            url = s;
         } else {
-            File f = new File(s);                    
-            if (!f.exists()) return null;
-            url = f.toURI().toString();               
+            File f = new File(s);
+            if (!f.exists()) {
+                return null;
+            }
+            url = f.toURI().toString();
         }
         return new Image(url, size * 2, size * 2, true, true, true);
     }
+
     private void showError(String msg) {
-    Alert alert = new Alert(Alert.AlertType.ERROR);
-    alert.setTitle("Error");
-    alert.setHeaderText(null);
-    alert.setContentText(msg);
-    
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error");
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+
     }
+
     private boolean validateFields() {
-    clearErrors();
-    boolean ok = true;
+        clearErrors();
+        boolean ok = true;
 
-    String name      = itemNameField.getText().trim();
-    String priceText = itemPriceField.getText().trim().replace(',', '.');
-    String img       = itemImageField.getText().trim();
+        String name = itemNameField.getText().trim();
+        String priceText = itemPriceField.getText().trim().replace(',', '.');
+        String img = itemImageField.getText().trim();
 
-    // ---- name ----
-    if (name.isEmpty())
-        ok &= showFieldError(itemNameField, nameError, "Name is required");
-    else if (name.length() > 100)
-        ok &= showFieldError(itemNameField, nameError, "Name must be 100 characters or fewer");
+        // ---- name ----
+        if (name.isEmpty()) {
+            ok &= showFieldError(itemNameField, nameError, "Name is required");
+        } else if (name.length() > 100) {
+            ok &= showFieldError(itemNameField, nameError, "Name must be 100 characters or fewer");
+        }
 
-    // ---- price ----
-    String priceMsg = null;
-    if (priceText.isEmpty()) {
-        priceMsg = "Price is required";
-    } else if (!priceText.matches("\\d+(\\.\\d{1,2})?")) {
-        priceMsg = "Enter a number with up to 2 decimals, e.g. 150 or 150.50";
-    } else {
-        double price = Double.parseDouble(priceText);
-        if (price <= 0)              priceMsg = "Price must be greater than 0";
-        else if (price > 1_000_000)  priceMsg = "Price is too large";
+        // ---- price ----
+        String priceMsg = null;
+        if (priceText.isEmpty()) {
+            priceMsg = "Price is required";
+        } else if (!priceText.matches("\\d+(\\.\\d{1,2})?")) {
+            priceMsg = "Enter a number with up to 2 decimals, e.g. 150 or 150.50";
+        } else {
+            double price = Double.parseDouble(priceText);
+            if (price <= 0) {
+                priceMsg = "Price must be greater than 0";
+            } else if (price > 1_000_000) {
+                priceMsg = "Price is too large";
+            }
+        }
+        if (priceMsg != null) {
+            ok &= showFieldError(itemPriceField, priceError, priceMsg);
+        }
+
+        // ---- image ----
+        if (img.isEmpty()) {
+            ok &= showFieldError(itemImageField, imageError, "Image is required. Use Browse or paste a link.");
+        } else {
+            boolean isWeb = img.startsWith("http://") || img.startsWith("https://");
+            if (img.length() > 500) {
+                ok &= showFieldError(itemImageField, imageError, "Image path is too long");
+            } else if (!isWeb && !new File(img).isFile()) {
+                ok &= showFieldError(itemImageField, imageError, "File not found. Use Browse or a valid link.");
+            }
+        }
+        return ok;
     }
-    if (priceMsg != null)
-        ok &= showFieldError(itemPriceField, priceError, priceMsg);
-    
-      // ---- image ----
-     if (img.isEmpty()) {
-        ok &= showFieldError(itemImageField, imageError, "Image is required. Use Browse or paste a link.");
-    } else {
-        boolean isWeb = img.startsWith("http://") || img.startsWith("https://");
-        if (img.length() > 500)
-            ok &= showFieldError(itemImageField, imageError, "Image path is too long");
-        else if (!isWeb && !new File(img).isFile())
-            ok &= showFieldError(itemImageField, imageError, "File not found. Use Browse or a valid link.");
-    }
-    return ok;
-}
+
     private boolean showFieldError(TextField field, Label label, String message) {
         label.setText(message);
         label.setVisible(true);
         label.setManaged(true);
-        if (!field.getStyleClass().contains("field-error"))
+        if (!field.getStyleClass().contains("field-error")) {
             field.getStyleClass().add("field-error");     // pink border from base.css
+        }
         return false;
     }
+
     private void hideFieldError(TextField field, Label label) {
         label.setVisible(false);
         label.setManaged(false);
         field.getStyleClass().remove("field-error");
     }
+
     private void clearErrors() {
         hideFieldError(itemNameField, nameError);
         hideFieldError(itemPriceField, priceError);
         hideFieldError(itemImageField, imageError);
     }
-   
+
 }

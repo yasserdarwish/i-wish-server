@@ -3,9 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.iwish.service;
-
+import com.google.gson.JsonObject;
+import com.google.gson.Gson;
 import com.iwish.DAO.ItemDAO;
 import com.iwish.model.Item;
+import com.iwish.model.Response;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -14,19 +16,71 @@ import java.util.List;
  * @author malak
  */
 public class ItemService {
-        public static List<Item> getAllItems() throws SQLException {
-        return ItemDAO.getAll();
+        private static final Gson gson = new Gson();
+        public static Response getAllItems() throws SQLException {
+        try {
+            List<Item> items = ItemDAO.getAll();
+
+            JsonObject data = new JsonObject();
+            data.add("items", gson.toJsonTree(items));
+
+            return new Response(true, "Items retrieved successfully", data);
+
+        } catch (SQLException e) {
+            return new Response(false, "Failed to retrieve items: ", null);
+        }
+        
     }
 
-    public static void addItem(Item item) throws SQLException {
-        ItemDAO.insert(item);
+    public static Response addItem(Item item) throws SQLException {
+          try {
+            ItemDAO.insert(item);
+
+            JsonObject data = new JsonObject();
+            data.add("item", gson.toJsonTree(item));
+
+            return new Response(true, "Item added successfully", data);
+
+        } catch (SQLException e) {
+            return new Response(false, "Failed to add item: ", null);
+        }
     }
 
-    public static void updateItem(Item item) throws SQLException {
-        ItemDAO.update(item);
+    public static Response updateItem(Item item) throws SQLException {
+         try {
+            ItemDAO.update(item);
+
+            JsonObject data = new JsonObject();
+            data.add("item", gson.toJsonTree(item));
+
+            return new Response(true, "Item updated successfully", data);
+
+        } catch (SQLException e) {
+            return new Response(false, "Failed to update item: ", null);
+        }
     }
 
-    public static void deleteItem(int id) throws SQLException {
+    public static Response deleteItem(int id) throws SQLException {
+      try {
         ItemDAO.delete(id);
+
+        JsonObject data = new JsonObject();
+        data.addProperty("id", id);
+
+        return new Response(true, "Item deleted successfully", data);
+
+    } catch (SQLException e) {
+
+        if ("23503".equals(e.getSQLState())) {
+            return new Response(false,
+                    "This item is in someone's wish list, so it cannot be deleted.",
+                    null);
+        }
+
+        return new Response(false,
+                "Unable to delete the item due to a database error.",
+                null);
     }
+   }
 }
+
