@@ -20,9 +20,10 @@ import java.net.Socket;
 public class ClientHandler implements Runnable {
 
     private final Socket socket;
-    private PrintWriter output;
+    //Initialized value is visible to the other threads during our test.
+    private volatile PrintWriter output;
     private String username;
-
+  
     public ClientHandler(Socket socket) {
         this.socket = socket;
     }
