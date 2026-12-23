@@ -163,6 +163,15 @@ public class RequestRouter {
                     return new Response(false, "Failed to fetch friends", null);
                 }
             }
+            case GET_FRIEND_REQUESTS: {
+                try {
+                    return FriendshipService.getFriendRequests(
+                            request.getData().get("username").getAsString()
+                    );
+                } catch (SQLException ex) {
+                    System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                }
+            }
 
             default:
                 return new Response(false, "Request Failed", null);
