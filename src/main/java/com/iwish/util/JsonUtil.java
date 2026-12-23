@@ -5,6 +5,7 @@
 package com.iwish.util;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 
 /**
  *
@@ -20,4 +21,12 @@ public class JsonUtil {
     public static <T> T fromJson(String json, Class<T> type){
         return gson.fromJson(json, type);
     }
+    
+    public static <T> T fromJson(JsonElement json, Class<T> type){
+        return gson.fromJson(json, type);
+    }
+    
+    public static JsonElement toJsonTree(Object object) {
+    return gson.toJsonTree(object);
+}
 }
