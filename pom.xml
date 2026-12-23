@@ -23,7 +23,8 @@
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.13.2</version>
+            <version>2.14.0</version>
+            <type>jar</type>
         </dependency>
       
 <!-- Database Engine -->
@@ -51,6 +52,24 @@
     <artifactId>ojdbc11</artifactId>
     <version>21.8.0.0</version>
 </dependency>
+        <dependency>
+            <groupId>org.projectodd.openwhisk</groupId>
+            <artifactId>functions</artifactId>
+            <version>0.3</version>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.http4k</groupId>
+            <artifactId>http4k-format-gson</artifactId>
+            <version>6.15.1.0</version>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>tk.pratanumandal</groupId>
+            <artifactId>unique4j</artifactId>
+            <version>1.4</version>
+            <type>jar</type>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

@@ -10,12 +10,10 @@ package com.iwish.Database;
  */
 import com.iwish.model.Item;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
 
 public class Database {
 
-public static Connection getConnection() throws SQLException {
+   public static Connection getConnection() throws SQLException {
 
     return DriverManager.getConnection(
         "jdbc:derby://localhost:1527/I-Wish DB",
@@ -24,5 +22,4 @@ public static Connection getConnection() throws SQLException {
     );
 
 }
-    
 }
