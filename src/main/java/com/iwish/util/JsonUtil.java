@@ -12,16 +12,22 @@ import com.google.gson.JsonElement;
  * @author Yasser
  */
 public class JsonUtil {
+
     private static Gson gson = new Gson();
-    
-    public static String toJson(Object object){
+
+    public static String toJson(Object object) {
         return gson.toJson(object);
     }
-    
-    public static <T> T fromJson(String json, Class<T> type){
+
+    public static <T> T fromJson(String json, Class<T> type) {
         return gson.fromJson(json, type);
     }
-       public static <T> T fromJson(JsonElement json, Class<T> type){
+
+    public static <T> T fromJson(JsonElement json, Class<T> type) {
         return gson.fromJson(json, type);
+    }
+
+    public static JsonElement toJsonTree(Object object) {
+        return gson.toJsonTree(object);
     }
 }

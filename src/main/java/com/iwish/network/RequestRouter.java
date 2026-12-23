@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.iwish.model.Item;
 import com.iwish.model.Request;
 import com.iwish.model.Response;
+import com.iwish.service.FriendshipService;
 import com.iwish.service.ItemService;
 import com.iwish.util.JsonUtil;
 import java.sql.SQLException;
@@ -20,6 +21,8 @@ public class RequestRouter {
 
     public static Response router(Request request) {
         switch (request.getType()) {
+
+            // ================= ITEMS =================
             case GET_ALL_ITEMS: {
                 try {
                     return ItemService.getAllItems();
@@ -90,6 +93,77 @@ public class RequestRouter {
                     );
                 }
             }
+
+            // ================= FRIENDSHIP =================
+            case SEND_FRIEND_REQUEST: {
+                JsonObject data = request.getData();
+
+                String requester = data.get("requester").getAsString();
+                String receiver = data.get("receiver").getAsString();
+
+                try {
+                    return FriendshipService.sendRequest(requester, receiver);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to send friend request", null);
+                }
+            }
+
+            case ACCEPT_FRIEND_REQUEST: {
+                JsonObject data = request.getData();
+
+                String requester = data.get("requester").getAsString();
+                String receiver = data.get("receiver").getAsString();
+
+                try {
+                    return FriendshipService.acceptRequest(requester, receiver);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to accept friend request", null);
+                }
+            }
+
+            case REJECT_FRIEND_REQUEST: {
+                JsonObject data = request.getData();
+
+                String requester = data.get("requester").getAsString();
+                String receiver = data.get("receiver").getAsString();
+
+                try {
+                    return FriendshipService.rejectRequest(requester, receiver);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to reject friend request", null);
+                }
+            }
+
+            case REMOVE_FRIEND: {
+                JsonObject data = request.getData();
+
+                String requester = data.get("requester").getAsString();
+                String receiver = data.get("receiver").getAsString();
+
+                try {
+                    return FriendshipService.removeFriendship(requester, receiver);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to remove friend", null);
+                }
+            }
+
+            case GET_FRIENDS: {
+                JsonObject data = request.getData();
+                //get this user friends
+                String username = data.get("username").getAsString();
+
+                try {
+                    return FriendshipService.getFriends(username);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to fetch friends", null);
+                }
+            }
+
             default:
                 return new Response(false, "Request Failed", null);
         }
