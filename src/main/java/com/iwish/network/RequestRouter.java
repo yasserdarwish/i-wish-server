@@ -174,6 +174,16 @@ public class RequestRouter {
                     System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                 }
             }
+             case SEARCH_USER: {
+                try {
+                    return FriendshipService.getNotFriends(
+                            request.getData().get("username").getAsString(), request.getData().get("searchterm").getAsString()
+                    );
+                } catch (SQLException ex) {
+                    System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                }
+            }
+            
             case REGISTER:
                 User user = JsonUtil.fromJson(request.getData(), User.class);
                 return AuthService.register(user);

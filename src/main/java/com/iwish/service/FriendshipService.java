@@ -96,6 +96,20 @@ public class FriendshipService {
 
         return new Response(true, "Friends retrieved successfully", data);
     }
+    // Get all friends of a user
+    public static Response getNotFriends(String username, String searchTerm) throws SQLException {
+
+        if (username == null || username.isBlank()) {
+            return new Response(false, "Invalid username", null);
+        }
+
+        List<User> notFriends = FriendshipDAO.findNotFriends(username,searchTerm);
+
+        JsonObject data = new JsonObject();
+        data.add("notFriends", JsonUtil.toJsonTree(notFriends));
+
+        return new Response(true, "Not Friends retrieved successfully", data);
+    }
     // Get pending friend requests
 
     public static Response getFriendRequests(String username)
