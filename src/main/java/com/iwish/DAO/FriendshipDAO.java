@@ -18,7 +18,7 @@ import java.util.List;
 public class FriendshipDAO {
 
     // Send a friendship request
-    public static  boolean sendRequest(Friendship friendship) throws SQLException {
+    public static boolean sendRequest(Friendship friendship) throws SQLException {
 
         String sql = " INSERT INTO Friendship (requester, receiver, status) VALUES (?, ?, ?)";
 
@@ -33,7 +33,7 @@ public class FriendshipDAO {
     }
 
     // Update request status
-    public static  boolean updateStatus(String requester,
+    public static boolean updateStatus(String requester,
             String receiver,
             String status) throws SQLException {
 
@@ -50,11 +50,12 @@ public class FriendshipDAO {
     }
 
     // Delete a friendship
-    public static  boolean deleteFriendship(String requester,
+    public static boolean deleteFriendship(String requester,
             String receiver) throws SQLException {
 
-        String sql = "DELETE FROM Friendship WHERE requester = ? AND receiver = ? ";
-
+        String sql = "DELETE FROM Friendship WHERE "
+                + "(requester = ? AND receiver = ?) "
+                + "OR (requester = ? AND receiver = ?)";
         try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, requester);
@@ -64,7 +65,7 @@ public class FriendshipDAO {
         }
     }
 
-    public static  List<User> getFriends(String username) throws SQLException {
+    public static List<User> getFriends(String username) throws SQLException {
 
         List<User> friends = new ArrayList<>();
 
@@ -102,7 +103,7 @@ public class FriendshipDAO {
     }
 
     // Check whether a relationship already exists in either direction
-    public static  boolean exists(String user1, String user2)
+    public static boolean exists(String user1, String user2)
             throws SQLException {
 
         String sql = "SELECT COUNT(*) FROM Friendship WHERE (requester = ? AND receiver = ?) OR (requester = ? AND receiver = ?)";
@@ -123,8 +124,8 @@ public class FriendshipDAO {
 
         return false;
     }
-    
-     public static List<User> getFriendRequests(String username)
+
+    public static List<User> getFriendRequests(String username)
             throws SQLException {
 
         List<User> requests = new ArrayList<>();
