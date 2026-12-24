@@ -33,7 +33,7 @@ public class FriendshipService {
         }
 
         Friendship friendship = new Friendship(
-                requester, receiver, "PENDING"
+                requester, receiver, "pending"
         );
 
         boolean result = FriendshipDAO.sendRequest(friendship);
