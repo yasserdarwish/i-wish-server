@@ -191,7 +191,7 @@ public class RequestRouter {
 
         }
     }
-
+// ================= CHAT =================
     public static Response router(Request request, ClientHandler handler) {
 
         if (request == null || request.getType() == null) {
@@ -199,7 +199,35 @@ public class RequestRouter {
         }
 
         switch (request.getType()) {
+case LOGIN: {
 
+    if (handler.getUsername() != null) {
+        return new Response(false, "Already logged in", null);
+    }
+
+    Response response = router(request);
+
+    if (!response.isSuccess()) {
+        return response;
+    }
+
+    User authenticatedUser = JsonUtil.fromJson(
+            response.getData().get("data"),
+            User.class
+    );
+
+    if (authenticatedUser == null
+            || authenticatedUser.getUserName() == null
+            || authenticatedUser.getUserName().isBlank()) {
+        return new Response(false, "Invalid authenticated user", null);
+    }
+
+    if (!handler.registerUser(authenticatedUser.getUserName())) {
+        return new Response(false, "User already connected", null);
+    }
+
+    return response;
+}
             case SEND_PRIVATE_MESSAGE:
 
                 if (handler.getUsername() == null) {
