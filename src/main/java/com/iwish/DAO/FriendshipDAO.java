@@ -31,13 +31,13 @@ public class FriendshipDAO {
             return ps.executeUpdate() > 0;
         }
     }
-
+    
     // Update request status
     public static boolean updateStatus(String requester,
             String receiver,
             String status) throws SQLException {
 
-        String sql = "UPDATE Friendship SET status = ? WHERE requester = ?  AND receiver = ? AND status = 'PENDING'";
+        String sql = "UPDATE Friendship SET status = ? WHERE requester = ?  AND receiver = ? AND status = 'pending'";
 
         try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 

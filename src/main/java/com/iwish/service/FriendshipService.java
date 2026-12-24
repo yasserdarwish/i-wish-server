@@ -50,7 +50,7 @@ public class FriendshipService {
             throws SQLException {
 
         boolean result = FriendshipDAO.updateStatus(
-                requester, receiver, "ACCEPTED"
+                requester, receiver, "accepted"
         );
 
         return new Response(result,
@@ -62,13 +62,11 @@ public class FriendshipService {
     public static Response rejectRequest(String requester, String receiver)
             throws SQLException {
 
-        boolean result = FriendshipDAO.updateStatus(
-                requester, receiver, "REJECTED"
-        );
+         boolean result = FriendshipDAO.deleteFriendship(requester, receiver);
 
-        return new Response(result,
-                result ? "Friend request rejected" : "Request not found",
-                null);
+    return new Response(result,
+            result ? "Friend request rejected" : "Request not found",
+            null);
     }
 
     // Remove friendship
