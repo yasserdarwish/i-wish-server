@@ -159,4 +159,49 @@ public class FriendshipDAO {
 
         return requests;
     }
+    public static List<User> findNotFriends(String currentUsername, String searchTerm)
+        throws SQLException {
+
+    List<User> users = new ArrayList<>();
+
+    String sql = "SELECT u.username, u.email, u.type "
+            + "FROM Users u "
+            + "WHERE LOWER(u.username) <> LOWER(?) "
+            + "AND NOT EXISTS ("
+            + "    SELECT 1 FROM Friendship f "
+            + "    WHERE (f.requester = u.username AND f.receiver = ?) "
+            + "       OR (f.requester = ? AND f.receiver = u.username)"
+            + ") "
+            + "AND (LOWER(u.username) LIKE ? OR LOWER(u.email) LIKE ?)";
+
+    try (Connection con = getConnection();
+            PreparedStatement ps = con.prepareStatement(sql)) {
+
+        String search = "%" + (searchTerm == null
+                ? ""
+                : searchTerm.trim().toLowerCase()) + "%";
+
+        ps.setString(1, currentUsername);
+        ps.setString(2, currentUsername);
+        ps.setString(3, currentUsername);
+        ps.setString(4, search);
+        ps.setString(5, search);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                User user = new User();
+
+                user.setUserName(rs.getString("username"));
+                user.setEmail(rs.getString("email"));
+                user.setUserType(rs.getString("type"));
+
+                users.add(user);
+            }
+        }
+    }
+
+    return users;
+}
 }
