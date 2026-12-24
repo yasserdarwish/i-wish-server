@@ -60,7 +60,8 @@ public class FriendshipDAO {
 
             ps.setString(1, requester);
             ps.setString(2, receiver);
-
+            ps.setString(3, receiver);
+            ps.setString(4, requester);
             return ps.executeUpdate() > 0;
         }
     }
