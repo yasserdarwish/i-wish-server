@@ -13,6 +13,7 @@ import com.iwish.service.ItemService;
 import java.sql.SQLException;
 import com.iwish.model.User;
 import com.iwish.service.AuthService;
+import com.iwish.service.NotificationService;
 import com.iwish.util.JsonUtil;
 
 /**
@@ -185,7 +186,8 @@ public class RequestRouter {
             }
             // ================= Notification =================
             case GET_NOTIFICATIONS: {
-                
+                String username = JsonUtil.fromJson(request.getData().get("username").getAsString(), String.class);
+                return NotificationService.getNotifications(username);
             }
             case MARK_NOTIFICATION_READ: {
                 
