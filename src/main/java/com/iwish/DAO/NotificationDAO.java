@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class NotificationDAO {
     
-    public static List<Notification> getNotifications(String username){
+    public static List<Notification> getNotifications(String username) throws SQLException{
         String sql = "Select * From NOTIFICATION WHERE USERNAME = ?";
         
         List<Notification> notifications = new ArrayList<>();
@@ -41,9 +41,8 @@ public class NotificationDAO {
                     notifications.add(notification);
                 }
             }
-        } catch (SQLException ex) {
-            System.getLogger(NotificationDAO.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        }
-        return notifications;
+            return notifications;
+        } 
+        
     }
 }

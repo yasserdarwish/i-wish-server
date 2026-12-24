@@ -9,6 +9,7 @@ import com.iwish.DAO.NotificationDAO;
 import com.iwish.model.Notification;
 import com.iwish.model.Response;
 import com.iwish.util.JsonUtil;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -16,17 +17,25 @@ import java.util.List;
  * @author Yasser
  */
 public class NotificationService {
-    public static Response getNotifications(String username){
-        List<Notification> notifications = NotificationDAO.getNotifications(username);
-        
-        if (notifications.isEmpty()){
-            return new Response(true, "You have no notifications", null);
+
+    public static Response getNotifications(String username) {
+
+        List<Notification> notifications;
+        try {
+            notifications = NotificationDAO.getNotifications(username);
+
+            if (notifications.isEmpty()) {
+                return new Response(true, "You have no notifications", null);
+            }
+
+            JsonObject data = new JsonObject();
+
+            data.add("data", JsonUtil.toJsonTree(notifications).getAsJsonObject());
+
+            return new Response(true, "You have " + notifications.size() + " Notifications", data);
+        } catch (SQLException ex) {
+            return new Response(false, "Can't reach your notifications", null);
         }
-        
-        JsonObject data = new JsonObject();
-        
-        data.add("data", JsonUtil.toJsonTree(notifications).getAsJsonObject());
-        
-        return new Response(true, "You have " + notifications.size() + " Notifications", data); 
+
     }
 }
