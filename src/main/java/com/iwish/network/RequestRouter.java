@@ -183,6 +183,13 @@ public class RequestRouter {
                 User user = JsonUtil.fromJson(request.getData(), User.class);
                 return AuthService.signin(user);
             }
+            // ================= Notification =================
+            case GET_NOTIFICATIONS: {
+                
+            }
+            case MARK_NOTIFICATION_READ: {
+                
+            }
             default:
                 return new Response(false, "Request Failed", null);
 
