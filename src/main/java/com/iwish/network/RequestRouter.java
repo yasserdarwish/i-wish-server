@@ -13,6 +13,7 @@ import com.iwish.service.ItemService;
 import java.sql.SQLException;
 import com.iwish.model.User;
 import com.iwish.service.AuthService;
+import com.iwish.service.WishService;
 import com.iwish.util.JsonUtil;
 
 /**
@@ -207,8 +208,61 @@ public class RequestRouter {
                     );
                 }
             }
+            // ================= WISHLIST =================
+            case GET_WISHLIST: {
+                JsonObject data = request.getData();
 
-           
+                String username = data.get("username").getAsString();
+
+                try {
+                    return WishService.getMyWishes(username);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to fetch wishes", null);
+                }
+            }
+
+            case GET_WISHLIST_ITEMS_IDS: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+
+                try {
+                    return WishService.getWishItemIds(username);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to fetch wish items", null);
+                }
+            }
+
+            case ADD_WISHLIST_ITEM: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+                int itemId = data.get("itemId").getAsInt();
+
+                try {
+                    return WishService.addWish(username, itemId);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to add wish", null);
+                }
+            }
+
+            case REMOVE_WISHLIST_ITEM: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+                int itemId = data.get("itemId").getAsInt();
+
+                try {
+                    return WishService.removeWish(username, itemId);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to remove wish", null);
+                }
+            }
+
             // ================= AUTH =================
             case REGISTER: {
                 User user = JsonUtil.fromJson(request.getData(), User.class);

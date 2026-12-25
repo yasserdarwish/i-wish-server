@@ -9,6 +9,7 @@ import com.iwish.DAO.UserDAO;
 import com.iwish.model.Response;
 import com.iwish.model.User;
 import com.iwish.util.JsonUtil;
+import java.sql.SQLException;
 
 /**
  *
@@ -17,24 +18,26 @@ import com.iwish.util.JsonUtil;
 public class AuthService {
     
     public static Response register(User user){
-        User newUser = UserDAO.register(user);
-        if (newUser == null){
-            return new Response(false, "User is already Exist", null);
-        }else{
+            
+        try {
+            UserDAO.register(user);
             JsonObject data = new JsonObject();
-            data.add("data", JsonUtil.toJsonTree(newUser));
+            data.add("data", JsonUtil.toJsonTree(user).getAsJsonObject());
             return new Response(true, "User successfully Resgistered", data);
+        } catch (SQLException ex) {
+            return new Response(false, "User is already Exist", null);
         }
     }
     
     public static Response signin(User user){
-        User newUser = UserDAO.signin(user);
-        if (newUser == null){
-            return new Response(false, "Invalid Email or Password", null);
-        }else{
+        
+        try {
+            User newUser = UserDAO.signin(user);
             JsonObject data = new JsonObject();
-            data.add("data", JsonUtil.toJsonTree(newUser));
+            data.add("data", JsonUtil.toJsonTree(newUser).getAsJsonObject());
             return new Response(true, "User successfully Resgistered", data);
-        }
+        } catch (SQLException ex) {
+            return new Response(false, "Invalid Email or Password", null);
+        }   
     }
 }
