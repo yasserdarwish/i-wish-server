@@ -22,7 +22,7 @@ public class AuthService {
         try {
             UserDAO.register(user);
             JsonObject data = new JsonObject();
-            data.add("data", JsonUtil.toJsonTree(user).getAsJsonObject());
+            data = JsonUtil.toJsonTree(user).getAsJsonObject();
             return new Response(true, "User successfully Resgistered", data);
         } catch (SQLException ex) {
             return new Response(false, "User is already Exist", null);
@@ -34,7 +34,7 @@ public class AuthService {
         try {
             User newUser = UserDAO.signin(user);
             JsonObject data = new JsonObject();
-            data.add("data", JsonUtil.toJsonTree(newUser).getAsJsonObject());
+            data = JsonUtil.toJsonTree(newUser).getAsJsonObject();
             return new Response(true, "User successfully Resgistered", data);
         } catch (SQLException ex) {
             return new Response(false, "Invalid Email or Password", null);

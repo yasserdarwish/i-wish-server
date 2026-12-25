@@ -186,8 +186,8 @@ public class RequestRouter {
             }
             // ================= Notification =================
             case GET_NOTIFICATIONS: {
-                String username = JsonUtil.fromJson(request.getData().get("username").getAsString(), String.class);
-                return NotificationService.getNotifications(username);
+                User user = JsonUtil.fromJson(request.getData(), User.class);
+                return NotificationService.getNotifications(user);
             }
             case MARK_NOTIFICATION_READ: {
                 

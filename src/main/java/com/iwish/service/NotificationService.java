@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.iwish.DAO.NotificationDAO;
 import com.iwish.model.Notification;
 import com.iwish.model.Response;
+import com.iwish.model.User;
 import com.iwish.util.JsonUtil;
 import java.sql.SQLException;
 import java.util.List;
@@ -18,11 +19,11 @@ import java.util.List;
  */
 public class NotificationService {
 
-    public static Response getNotifications(String username) {
+    public static Response getNotifications(User user) {
 
         List<Notification> notifications;
         try {
-            notifications = NotificationDAO.getNotifications(username);
+            notifications = NotificationDAO.getNotifications(user.getUserName());
 
             if (notifications.isEmpty()) {
                 return new Response(true, "You have no notifications", null);
@@ -30,7 +31,7 @@ public class NotificationService {
 
             JsonObject data = new JsonObject();
 
-            data.add("data", JsonUtil.toJsonTree(notifications).getAsJsonObject());
+            data.add("notifications", JsonUtil.toJsonTree(notifications));
 
             return new Response(true, "You have " + notifications.size() + " Notifications", data);
         } catch (SQLException ex) {
