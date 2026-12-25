@@ -173,9 +173,44 @@ public class RequestRouter {
                             request.getData().get("username").getAsString()
                     );
                 } catch (SQLException ex) {
-                    System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                    ex.printStackTrace();
+
+                    return new Response(
+                            false,
+                            "Failed to fetch friend requests: " + ex.getMessage(),
+                            null
+                    );
                 }
             }
+            case SEARCH_USER: {
+
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+
+                String searchTerm = data.has("searchterm")
+                        ? data.get("searchterm").getAsString()
+                        : "";
+
+                try {
+                    return FriendshipService.getNotFriends(
+                            username,
+                            searchTerm
+                    );
+
+                } catch (SQLException ex) {
+
+                    ex.printStackTrace();
+
+                    return new Response(
+                            false,
+                            "Failed to fetch non-friends: " + ex.getMessage(),
+                            null
+                    );
+                }
+            }
+
+           
             // ================= AUTH =================
             case REGISTER: {
                 User user = JsonUtil.fromJson(request.getData(), User.class);

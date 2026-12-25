@@ -33,7 +33,7 @@ public class FriendshipService {
         }
 
         Friendship friendship = new Friendship(
-                requester, receiver, "PENDING"
+                requester, receiver, "pending"
         );
 
         boolean result = FriendshipDAO.sendRequest(friendship);
@@ -50,7 +50,7 @@ public class FriendshipService {
             throws SQLException {
 
         boolean result = FriendshipDAO.updateStatus(
-                requester, receiver, "ACCEPTED"
+                requester, receiver, "accepted"
         );
 
         return new Response(result,
@@ -62,13 +62,11 @@ public class FriendshipService {
     public static Response rejectRequest(String requester, String receiver)
             throws SQLException {
 
-        boolean result = FriendshipDAO.updateStatus(
-                requester, receiver, "REJECTED"
-        );
+         boolean result = FriendshipDAO.deleteFriendship(requester, receiver);
 
-        return new Response(result,
-                result ? "Friend request rejected" : "Request not found",
-                null);
+    return new Response(result,
+            result ? "Friend request rejected" : "Request not found",
+            null);
     }
 
     // Remove friendship
@@ -95,6 +93,20 @@ public class FriendshipService {
         data.add("friends", JsonUtil.toJsonTree(friends));
 
         return new Response(true, "Friends retrieved successfully", data);
+    }
+    // Get all friends of a user
+    public static Response getNotFriends(String username, String searchTerm) throws SQLException {
+
+        if (username == null || username.isBlank()) {
+            return new Response(false, "Invalid username", null);
+        }
+
+        List<User> notFriends = FriendshipDAO.findNotFriends(username,searchTerm);
+
+        JsonObject data = new JsonObject();
+        data.add("notFriends", JsonUtil.toJsonTree(notFriends));
+
+        return new Response(true, "Not Friends retrieved successfully", data);
     }
     // Get pending friend requests
 
