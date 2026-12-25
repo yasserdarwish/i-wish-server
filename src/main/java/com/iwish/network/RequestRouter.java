@@ -13,6 +13,7 @@ import com.iwish.service.ItemService;
 import java.sql.SQLException;
 import com.iwish.model.User;
 import com.iwish.service.AuthService;
+import com.iwish.service.NotificationService;
 import com.iwish.service.WishService;
 import com.iwish.util.JsonUtil;
 import com.iwish.service.ChatService;
@@ -273,6 +274,14 @@ public class RequestRouter {
             case LOGIN: {
                 User user = JsonUtil.fromJson(request.getData(), User.class);
                 return AuthService.signin(user);
+            }
+            // ================= Notification =================
+            case GET_NOTIFICATIONS: {
+                User user = JsonUtil.fromJson(request.getData(), User.class);
+                return NotificationService.getNotifications(user);
+            }
+            case MARK_NOTIFICATION_READ: {
+                
             }
             default:
                 return new Response(false, "Request Failed", null);
