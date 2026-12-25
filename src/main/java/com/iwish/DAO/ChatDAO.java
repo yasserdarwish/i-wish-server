@@ -5,6 +5,7 @@ import java.sql.*;
 import com.iwish.model.ChatMessage;
 import java.util.List;
 import java.util.ArrayList;
+import com.iwish.model.GiftChat;
 
 public class ChatDAO {
 
@@ -16,15 +17,20 @@ public class ChatDAO {
         }
     }
 
-    private static int nextId(Connection con, String table, String column)
+    private static int insertAndGetId(PreparedStatement ps)
             throws SQLException {
 
-        String sql = "SELECT MAX(" + column + ") FROM " + table;
+        if (ps.executeUpdate() != 1) {
+            throw new SQLException("Insert failed");
+        }
 
-        try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+        try (ResultSet rs = ps.getGeneratedKeys()) {
 
-            rs.next();
-            return rs.getInt(1) + 1;
+            if (rs != null && rs.next()) {
+                return rs.getInt(1);
+            }
+
+            throw new SQLException("Could not retrieve generated ID");
         }
     }
 
@@ -32,10 +38,10 @@ public class ChatDAO {
             Connection con, String user1, String user2)
             throws SQLException {
 
-        String sql = "SELECT c.id FROM Chat c "
-                + "JOIN Chat_Member m1 ON c.id = m1.chat_id "
-                + "JOIN Chat_Member m2 ON c.id = m2.chat_id "
-                + "WHERE c.type = 'One2One' "
+        String sql = "SELECT c.chat_id FROM Chat c "
+                + "JOIN Chat_Member m1 ON c.chat_id = m1.chat_id "
+                + "JOIN Chat_Member m2 ON c.chat_id = m2.chat_id "
+                + "WHERE c.type = 'one2one' "
                 + "AND m1.username = ? AND m2.username = ?";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -44,7 +50,7 @@ public class ChatDAO {
             ps.setString(2, user2);
 
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt("id") : -1;
+                return rs.next() ? rs.getInt("chat_id") : -1;
             }
         }
     }
@@ -66,17 +72,7 @@ public class ChatDAO {
                     return chatId;
                 }
 
-                chatId = nextId(con, "CHAT", "ID");
-
-                String sql = "INSERT INTO Chat "
-                        + "(id, wish_id, type, created_at) "
-                        + "VALUES (?, NULL, 'One2One', CURRENT_TIMESTAMP)";
-
-                try (PreparedStatement ps = con.prepareStatement(sql)) {
-                    ps.setInt(1, chatId);
-                    ps.executeUpdate();
-                }
-
+                chatId = insertChat(con, null, "one2one");
                 String memberSql = "INSERT INTO Chat_Member "
                         + "(chat_id, username) VALUES (?, ?)";
 
@@ -109,22 +105,20 @@ public class ChatDAO {
             con.setAutoCommit(false);
 
             try {
-                lockTable(con, "MESSAGE");
-
-                int msgId = nextId(con, "MESSAGE", "MSG_ID");
 
                 String sql = "INSERT INTO Message "
-                        + "(msg_id, chat_id, sender, text, sent_at) "
-                        + "VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)";
+                        + "(chat_id, sender, text) VALUES (?, ?, ?)";
 
-                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                int msgId;
 
-                    ps.setInt(1, msgId);
-                    ps.setInt(2, chatId);
-                    ps.setString(3, sender);
-                    ps.setString(4, message);
+                try (PreparedStatement ps = con.prepareStatement(
+                        sql, Statement.RETURN_GENERATED_KEYS)) {
 
-                    ps.executeUpdate();
+                    ps.setInt(1, chatId);
+                    ps.setString(2, sender);
+                    ps.setString(3, message);
+
+                    msgId = insertAndGetId(ps);
                 }
 
                 con.commit();
@@ -176,6 +170,238 @@ public class ChatDAO {
             }
 
             return readMessages(con, chatId);
+        }
+    }
+
+    public static List<GiftChat> getGiftChats(String username)
+            throws SQLException {
+
+        List<GiftChat> groups = new ArrayList<>();
+
+        String sql = "SELECT c.chat_id, w.id AS wish_id, "
+                + "i.name AS gift_name, w.username AS recipient, "
+                + "w.collected_amount, i.price "
+                + "FROM Chat c "
+                + "JOIN Chat_Member m ON c.chat_id = m.chat_id "
+                + "JOIN Wish w ON c.wish_id = w.id "
+                + "JOIN Item i ON w.item_id = i.id "
+                + "WHERE c.type = 'gift' "
+                + "AND m.username = ? "
+                + "AND w.username <> ? "
+                + "AND EXISTS (SELECT 1 FROM Friendship f "
+                + "WHERE f.status = 'accepted' "
+                + "AND ((f.requester = m.username AND f.receiver = w.username) "
+                + "OR (f.requester = w.username AND f.receiver = m.username))) "
+                + "ORDER BY c.chat_id";
+        try (Connection con = Database.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+            ps.setString(2, username);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    groups.add(new GiftChat(
+                            rs.getInt("chat_id"),
+                            rs.getInt("wish_id"),
+                            rs.getString("gift_name"),
+                            rs.getString("recipient"),
+                            rs.getDouble("collected_amount"),
+                            rs.getDouble("price")
+                    ));
+                }
+            }
+        }
+
+        return groups;
+    }
+
+    private static int getOrCreateGiftChat(
+            Connection con, int wishId) throws SQLException {
+
+        String sql = "SELECT chat_id FROM Chat "
+                + "WHERE wish_id = ? AND type = 'gift'";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, wishId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return rs.getInt("chat_id");
+                }
+            }
+        }
+
+        return insertChat(con, wishId, "gift");
+    }
+
+    private static void addMemberIfMissing(
+            Connection con, int chatId, String username)
+            throws SQLException {
+
+        String sql = "SELECT username FROM Chat_Member "
+                + "WHERE chat_id = ? AND username = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, chatId);
+            ps.setString(2, username);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return;
+                }
+            }
+        }
+
+        String insert = "INSERT INTO Chat_Member "
+                + "(chat_id, username) VALUES (?, ?)";
+
+        try (PreparedStatement ps = con.prepareStatement(insert)) {
+
+            ps.setInt(1, chatId);
+            ps.setString(2, username);
+            ps.executeUpdate();
+        }
+    }
+
+    public static void synchronizeGiftChats(String username)
+            throws SQLException {
+
+        try (Connection con = Database.getConnection()) {
+
+            con.setAutoCommit(false);
+
+            try {
+                lockTable(con, "CHAT");
+
+                List<Integer> wishIds = new ArrayList<>();
+
+                String sql = "SELECT DISTINCT co.wish_id "
+                        + "FROM Contribution co "
+                        + "JOIN Wish w ON co.wish_id = w.id "
+                        + "WHERE co.username = ? "
+                        + "AND w.username <> ? "
+                        + "AND co.amount > 0 "
+                        + "AND EXISTS (SELECT 1 FROM Friendship f "
+                        + "WHERE f.status = 'accepted' "
+                        + "AND ((f.requester = co.username "
+                        + "AND f.receiver = w.username) "
+                        + "OR (f.requester = w.username "
+                        + "AND f.receiver = co.username)))";
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                    ps.setString(1, username);
+                    ps.setString(2, username);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        while (rs.next()) {
+                            wishIds.add(rs.getInt("wish_id"));
+                        }
+                    }
+                }
+
+                for (int wishId : wishIds) {
+
+                    int chatId = getOrCreateGiftChat(con, wishId);
+
+                    addMemberIfMissing(con, chatId, username);
+                }
+
+                con.commit();
+
+            } catch (SQLException ex) {
+                con.rollback();
+                throw ex;
+            }
+        }
+    }
+
+    private static List<String> getGiftMembers(
+            Connection con, int groupId, String username)
+            throws SQLException {
+
+        List<String> members = new ArrayList<>();
+
+        String sql = "SELECT m.username FROM Chat c "
+                + "JOIN Wish w ON c.wish_id = w.id "
+                + "JOIN Chat_Member m ON c.chat_id = m.chat_id "
+                + "WHERE c.chat_id = ? AND c.type = 'gift' "
+                + "AND w.username <> ? "
+                + "AND m.username <> w.username "
+                + "AND EXISTS (SELECT 1 FROM Friendship f "
+                + "WHERE f.status = 'accepted' "
+                + "AND ((f.requester = m.username AND f.receiver = w.username) "
+                + "OR (f.requester = w.username AND f.receiver = m.username))) "
+                + "AND EXISTS (SELECT 1 FROM Chat_Member a, Friendship af "
+                + "WHERE a.chat_id = c.chat_id AND a.username = ? "
+                + "AND af.status = 'accepted' "
+                + "AND ((af.requester = a.username AND af.receiver = w.username) "
+                + "OR (af.requester = w.username AND af.receiver = a.username)))";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, groupId);
+            ps.setString(2, username);
+            ps.setString(3, username);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    members.add(rs.getString("username"));
+                }
+            }
+        }
+
+        return members;
+    }
+
+    public static List<String> getGiftMembers(
+            int groupId, String username) throws SQLException {
+
+        try (Connection con = Database.getConnection()) {
+
+            return getGiftMembers(con, groupId, username);
+        }
+    }
+
+    public static List<ChatMessage> getGroupMessages(
+            int groupId, String username) throws SQLException {
+
+        try (Connection con = Database.getConnection()) {
+
+            if (!getGiftMembers(con, groupId, username)
+                    .contains(username)) {
+
+                throw new SecurityException(
+                        "Invalid group or membership");
+            }
+
+            return readMessages(con, groupId);
+        }
+    }
+
+    private static int insertChat(
+            Connection con, Integer wishId, String type)
+            throws SQLException {
+
+        String sql = "INSERT INTO Chat(wish_id, type) "
+                + "VALUES (?, ?)";
+
+        try (PreparedStatement ps = con.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            if (wishId == null) {
+                ps.setNull(1, Types.INTEGER);
+            } else {
+                ps.setInt(1, wishId);
+            }
+
+            ps.setString(2, type);
+
+            return insertAndGetId(ps);
         }
     }
 }

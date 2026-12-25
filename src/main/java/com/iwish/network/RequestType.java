@@ -26,6 +26,7 @@ public enum RequestType {
     JOIN_GROUP,
     LEAVE_GROUP,
     GET_GROUPS,
+    GET_GROUP_MESSAGES,
     SEND_GROUP_MESSAGE,
     // Private chat
     SEND_PRIVATE_MESSAGE,

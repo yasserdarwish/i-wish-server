@@ -233,6 +233,37 @@ public class RequestRouter {
         }
 
         switch (request.getType()) {
+            case GET_GROUPS: {
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Unauthorized", null);
+                }
+
+                return ChatService.getGiftChats(handler.getUsername());
+            }
+
+            case GET_GROUP_MESSAGES: {
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Unauthorized", null);
+                }
+
+                JsonObject data = request.getData();
+
+                if (data == null
+                        || !data.has("groupId")
+                        || !data.get("groupId").isJsonPrimitive()
+                        || !data.get("groupId").getAsJsonPrimitive().isString()
+                        || data.get("groupId").getAsString().isBlank()) {
+
+                    return new Response(false, "Invalid group ID", null);
+                }
+
+                return ChatService.getGroupMessages(
+                        handler.getUsername(),
+                        data.get("groupId").getAsString()
+                );
+            }
             case LOGIN: {
 
                 if (handler.getUsername() != null) {
