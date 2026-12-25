@@ -14,7 +14,10 @@ import java.sql.SQLException;
 import com.iwish.model.User;
 import com.iwish.service.AuthService;
 import com.iwish.service.NotificationService;
+import com.iwish.service.WishService;
 import com.iwish.util.JsonUtil;
+import com.iwish.service.ChatService;
+import com.google.gson.JsonElement;
 
 /**
  *
@@ -172,9 +175,97 @@ public class RequestRouter {
                             request.getData().get("username").getAsString()
                     );
                 } catch (SQLException ex) {
-                    System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                    ex.printStackTrace();
+
+                    return new Response(
+                            false,
+                            "Failed to fetch friend requests: " + ex.getMessage(),
+                            null
+                    );
                 }
             }
+            case SEARCH_USER: {
+
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+
+                String searchTerm = data.has("searchterm")
+                        ? data.get("searchterm").getAsString()
+                        : "";
+
+                try {
+                    return FriendshipService.getNotFriends(
+                            username,
+                            searchTerm
+                    );
+
+                } catch (SQLException ex) {
+
+                    ex.printStackTrace();
+
+                    return new Response(
+                            false,
+                            "Failed to fetch non-friends: " + ex.getMessage(),
+                            null
+                    );
+                }
+            }
+            // ================= WISHLIST =================
+            case GET_WISHLIST: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+
+                try {
+                    return WishService.getMyWishes(username);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to fetch wishes", null);
+                }
+            }
+
+            case GET_WISHLIST_ITEMS_IDS: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+
+                try {
+                    return WishService.getWishItemIds(username);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to fetch wish items", null);
+                }
+            }
+
+            case ADD_WISHLIST_ITEM: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+                int itemId = data.get("itemId").getAsInt();
+
+                try {
+                    return WishService.addWish(username, itemId);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to add wish", null);
+                }
+            }
+
+            case REMOVE_WISHLIST_ITEM: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+                int itemId = data.get("itemId").getAsInt();
+
+                try {
+                    return WishService.removeWish(username, itemId);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Failed to remove wish", null);
+                }
+            }
+
             // ================= AUTH =================
             case REGISTER: {
                 User user = JsonUtil.fromJson(request.getData(), User.class);
@@ -196,5 +287,155 @@ public class RequestRouter {
                 return new Response(false, "Request Failed", null);
 
         }
+    }
+// ================= CHAT =================
+
+    public static Response router(Request request, ClientHandler handler) {
+
+        if (request == null || request.getType() == null) {
+            return new Response(false, "Invalid request", null);
+        }
+
+        switch (request.getType()) {
+            case GET_GROUPS: {
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Unauthorized", null);
+                }
+
+                return ChatService.getGiftChats(handler.getUsername());
+            }
+
+            case GET_GROUP_MESSAGES: {
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Unauthorized", null);
+                }
+
+                JsonObject data = request.getData();
+
+                if (data == null
+                        || !data.has("groupId")
+                        || !data.get("groupId").isJsonPrimitive()
+                        || !data.get("groupId").getAsJsonPrimitive().isString()
+                        || data.get("groupId").getAsString().isBlank()) {
+
+                    return new Response(false, "Invalid group ID", null);
+                }
+
+                return ChatService.getGroupMessages(
+                        handler.getUsername(),
+                        data.get("groupId").getAsString()
+                );
+            }
+            case LOGIN: {
+
+                if (handler.getUsername() != null) {
+                    return new Response(false, "Already logged in", null);
+                }
+
+                Response response = router(request);
+
+                if (!response.isSuccess()) {
+                    return response;
+                }
+
+                User authenticatedUser = JsonUtil.fromJson(
+                        response.getData().get("data"),
+                        User.class
+                );
+
+                if (authenticatedUser == null
+                        || authenticatedUser.getUserName() == null
+                        || authenticatedUser.getUserName().isBlank()) {
+                    return new Response(false, "Invalid authenticated user", null);
+                }
+
+                if (!handler.registerUser(authenticatedUser.getUserName())) {
+                    return new Response(false, "User already connected", null);
+                }
+
+                return response;
+            }
+            case GET_PRIVATE_MESSAGES: {
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Not logged in", null);
+                }
+
+                if (!isValidField(request.getData(), "destination")) {
+                    return new Response(false, "Invalid destination", null);
+                }
+
+                return ChatService.getPrivateMessages(
+                        handler.getUsername(),
+                        request.getData().get("destination").getAsString()
+                );
+            }
+            case SEND_PRIVATE_MESSAGE:
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Not logged in", null);
+                }
+
+                if (!isValidField(request.getData(), "destination")
+                        || !isValidField(request.getData(), "message")) {
+                    return new Response(false,
+                            "Invalid private message data", null);
+                }
+
+                String destination = request.getData()
+                        .get("destination").getAsString();
+
+                String message = request.getData()
+                        .get("message").getAsString();
+
+                return ChatService.sendPrivateMessage(
+                        handler.getUsername(),
+                        destination,
+                        message
+                );
+
+            case SEND_GROUP_MESSAGE:
+
+                if (!isValidField(request.getData(), "groupId")
+                        || !isValidField(request.getData(), "message")) {
+                    return new Response(false,
+                            "Invalid group message data", null);
+                }
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Not logged in", null);
+                }
+
+                String groupId = request.getData()
+                        .get("groupId").getAsString();
+
+                String groupMessage = request.getData()
+                        .get("message").getAsString();
+
+                return ChatService.sendGroupMessage(
+                        handler.getUsername(),
+                        groupId,
+                        groupMessage
+                );
+
+            default:
+                return router(request);
+        }
+    }
+
+    private static boolean isValidField(JsonObject data, String key) {
+
+        if (data == null) {
+            return false;
+        }
+
+        JsonElement field = data.get(key);
+
+        return field != null
+                && field.isJsonPrimitive()
+                && field.getAsJsonPrimitive().isString()
+                && !field.getAsString().isBlank();
     }
 }

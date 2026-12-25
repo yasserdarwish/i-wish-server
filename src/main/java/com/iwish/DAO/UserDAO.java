@@ -17,7 +17,8 @@ import java.sql.SQLException;
  */
 public class UserDAO {
 
-    public static void register(User user) throws SQLException {
+
+     public static void register(User user) throws SQLException {
         String sql = "INSERT INTO Users(username, email, password, type) VALUES(?,?,?,'user')";
         try (Connection connection = Database.getConnection(); PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setString(1, user.getUserName());
@@ -44,3 +45,4 @@ public class UserDAO {
         }
     }
 }
+

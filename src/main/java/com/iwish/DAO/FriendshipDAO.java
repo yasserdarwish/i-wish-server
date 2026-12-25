@@ -31,13 +31,13 @@ public class FriendshipDAO {
             return ps.executeUpdate() > 0;
         }
     }
-
+    
     // Update request status
     public static boolean updateStatus(String requester,
             String receiver,
             String status) throws SQLException {
 
-        String sql = "UPDATE Friendship SET status = ? WHERE requester = ?  AND receiver = ? AND status = 'PENDING'";
+        String sql = "UPDATE Friendship SET status = ? WHERE requester = ?  AND receiver = ? AND status = 'pending'";
 
         try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -53,13 +53,15 @@ public class FriendshipDAO {
     public static boolean deleteFriendship(String requester,
             String receiver) throws SQLException {
 
-        String sql = "DELETE FROM Friendship WHERE requester = ? AND receiver = ? ";
-
+        String sql = "DELETE FROM Friendship WHERE "
+                + "(requester = ? AND receiver = ?) "
+                + "OR (requester = ? AND receiver = ?)";
         try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, requester);
             ps.setString(2, receiver);
-
+            ps.setString(3, receiver);
+            ps.setString(4, requester);
             return ps.executeUpdate() > 0;
         }
     }
@@ -75,7 +77,7 @@ public class FriendshipDAO {
                 + "WHEN f.requester = ? THEN f.receiver "
                 + "ELSE f.requester END "
                 + "WHERE (f.requester = ? OR f.receiver = ?) "
-                + "AND f.status = 'ACCEPTED'";
+                + "AND f.status = 'accepted'";
 
         try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -134,7 +136,7 @@ public class FriendshipDAO {
                 + "JOIN Friendship f "
                 + "ON u.username = f.requester "
                 + "WHERE f.receiver = ? "
-                + "AND f.status = 'PENDING'";
+                + "AND f.status = 'pending'";
 
         try (Connection con = getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -157,4 +159,49 @@ public class FriendshipDAO {
 
         return requests;
     }
+    public static List<User> findNotFriends(String currentUsername, String searchTerm)
+        throws SQLException {
+
+    List<User> users = new ArrayList<>();
+
+    String sql = "SELECT u.username, u.email, u.type "
+            + "FROM Users u "
+            + "WHERE LOWER(u.username) <> LOWER(?) "
+            + "AND NOT EXISTS ("
+            + "    SELECT 1 FROM Friendship f "
+            + "    WHERE (f.requester = u.username AND f.receiver = ?) "
+            + "       OR (f.requester = ? AND f.receiver = u.username)"
+            + ") "
+            + "AND (LOWER(u.username) LIKE ? OR LOWER(u.email) LIKE ?)";
+
+    try (Connection con = getConnection();
+            PreparedStatement ps = con.prepareStatement(sql)) {
+
+        String search = "%" + (searchTerm == null
+                ? ""
+                : searchTerm.trim().toLowerCase()) + "%";
+
+        ps.setString(1, currentUsername);
+        ps.setString(2, currentUsername);
+        ps.setString(3, currentUsername);
+        ps.setString(4, search);
+        ps.setString(5, search);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                User user = new User();
+
+                user.setUserName(rs.getString("username"));
+                user.setEmail(rs.getString("email"));
+                user.setUserType(rs.getString("type"));
+
+                users.add(user);
+            }
+        }
+    }
+
+    return users;
+}
 }
