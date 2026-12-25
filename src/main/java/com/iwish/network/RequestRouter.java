@@ -4,7 +4,9 @@
  */
 package com.iwish.network;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.iwish.DAO.WishDAO;
 import com.iwish.model.Item;
 import com.iwish.model.Request;
 import com.iwish.model.Response;
@@ -13,7 +15,9 @@ import com.iwish.service.ItemService;
 import java.sql.SQLException;
 import com.iwish.model.User;
 import com.iwish.service.AuthService;
+import com.iwish.service.WishService;
 import com.iwish.util.JsonUtil;
+import java.util.List;
 
 /**
  *
@@ -22,6 +26,7 @@ import com.iwish.util.JsonUtil;
 public class RequestRouter {
 
     public static Response router(Request request) {
+
         switch (request.getType()) {
 
             // ================= ITEMS =================
@@ -183,6 +188,85 @@ public class RequestRouter {
                 User user = JsonUtil.fromJson(request.getData(), User.class);
                 return AuthService.signin(user);
             }
+
+            case CREATE_WISHLIST: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+                String name = data.has("name") ? data.get("name").getAsString() : "Default";
+                try {
+                    WishService.createWishlist(username, name);
+                    return new Response(true, "Wishlist created", null);
+                } catch (SQLException e) {
+                    return new Response(false, e.getMessage(), null);
+                }
+            }
+            case ADD_WISHLIST_ITEM: {
+                JsonObject data = request.getData();
+
+                if (data == null || !data.has("username") || !data.has("itemId")) {
+                    return new Response(false, "Missing username or itemId", null);
+                }
+                String username = data.get("username").getAsString();
+                int itemId = data.get("itemId").getAsInt();
+                try {
+                    boolean added = WishDAO.addWish(username, itemId);
+                    if (added) {
+                        return new Response(true, "Added to wishlist", null);
+                    }
+                    return new Response(false, "Could not add item to wishlist", null);
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                    return new Response(false, "Database error: " + e.getMessage(), null);
+                }
+            }
+
+            case GET_WISHLIST: {
+                JsonObject data = request.getData();
+
+                if (data == null || !data.has("username")) {
+                    return new Response(false, "Missing username", null);
+                }
+                String username = data.get("username").getAsString();
+
+                try {
+                    List<Integer> itemIds = WishDAO.getWishItemIds(username);
+                    
+                    //just to test error
+                    
+                    System.out.println("[SERVER] GET_WISHLIST user=" + username + " ids=" + itemIds); 
+                    
+                    
+                    
+                    
+                    JsonArray idsArray = new JsonArray();
+                    for (Integer id : itemIds) {
+                        idsArray.add(id);
+                    }
+
+                    JsonObject resData = new JsonObject();
+                    resData.add("itemIds", idsArray);
+                    return new Response(true, "Wishlist loaded", resData);
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                    return new Response(false, "Database error: " + e.getMessage(), null);
+                }
+            }
+
+            case REMOVE_WISHLIST_ITEM: {
+
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+                int itemId = data.get("itemId").getAsInt();
+                try {
+                    WishService.removeWish(username, itemId);
+                    return new Response(true, "Removed", null);
+                } catch (SQLException e) {
+                    return new Response(false, e.getMessage(), null);
+                }
+            }
+
             default:
                 return new Response(false, "Request Failed", null);
 
