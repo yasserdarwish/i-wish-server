@@ -210,7 +210,6 @@ public class RequestRouter {
                 }
             }
 
-           
             // ================= AUTH =================
             case REGISTER: {
                 User user = JsonUtil.fromJson(request.getData(), User.class);
@@ -223,10 +222,10 @@ public class RequestRouter {
             default:
                 return new Response(false, "Request Failed", null);
 
-
         }
     }
 // ================= CHAT =================
+
     public static Response router(Request request, ClientHandler handler) {
 
         if (request == null || request.getType() == null) {
@@ -234,35 +233,50 @@ public class RequestRouter {
         }
 
         switch (request.getType()) {
-case LOGIN: {
+            case LOGIN: {
 
-    if (handler.getUsername() != null) {
-        return new Response(false, "Already logged in", null);
-    }
+                if (handler.getUsername() != null) {
+                    return new Response(false, "Already logged in", null);
+                }
 
-    Response response = router(request);
+                Response response = router(request);
 
-    if (!response.isSuccess()) {
-        return response;
-    }
+                if (!response.isSuccess()) {
+                    return response;
+                }
 
-    User authenticatedUser = JsonUtil.fromJson(
-            response.getData().get("data"),
-            User.class
-    );
+                User authenticatedUser = JsonUtil.fromJson(
+                        response.getData().get("data"),
+                        User.class
+                );
 
-    if (authenticatedUser == null
-            || authenticatedUser.getUserName() == null
-            || authenticatedUser.getUserName().isBlank()) {
-        return new Response(false, "Invalid authenticated user", null);
-    }
+                if (authenticatedUser == null
+                        || authenticatedUser.getUserName() == null
+                        || authenticatedUser.getUserName().isBlank()) {
+                    return new Response(false, "Invalid authenticated user", null);
+                }
 
-    if (!handler.registerUser(authenticatedUser.getUserName())) {
-        return new Response(false, "User already connected", null);
-    }
+                if (!handler.registerUser(authenticatedUser.getUserName())) {
+                    return new Response(false, "User already connected", null);
+                }
 
-    return response;
-}
+                return response;
+            }
+            case GET_PRIVATE_MESSAGES: {
+
+                if (handler.getUsername() == null) {
+                    return new Response(false, "Not logged in", null);
+                }
+
+                if (!isValidField(request.getData(), "destination")) {
+                    return new Response(false, "Invalid destination", null);
+                }
+
+                return ChatService.getPrivateMessages(
+                        handler.getUsername(),
+                        request.getData().get("destination").getAsString()
+                );
+            }
             case SEND_PRIVATE_MESSAGE:
 
                 if (handler.getUsername() == null) {
