@@ -34,7 +34,7 @@ public class AuthService {
         try {
             User newUser = UserDAO.signin(user);
             if (newUser == null){
-                return new Response(true, "User doesn't exist", null);
+                return new Response(false, "User doesn't exist", null);
             }
             JsonObject data = new JsonObject();
             data = JsonUtil.toJsonTree(newUser).getAsJsonObject();
