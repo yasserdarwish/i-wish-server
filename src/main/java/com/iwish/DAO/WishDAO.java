@@ -88,5 +88,65 @@ public class WishDAO {
         }
         return ids;
     }
+public static List<String> removeWishAndGetContributors(
+        String username, int itemId) throws SQLException {
 
+    List<String> contributors = new ArrayList<>();
+
+    try (Connection c = getConnection()) {
+
+        c.setAutoCommit(false);
+
+        try {
+            int wishId;
+
+            String sql = "SELECT id FROM Wish "
+                    + "WHERE username = ? AND item_id = ? "
+                    + "FOR UPDATE WITH RS";
+
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setString(1, username);
+                ps.setInt(2, itemId);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (!rs.next()) {
+                        c.rollback();
+                        return null;
+                    }
+
+                    wishId = rs.getInt("id");
+                }
+            }
+
+            sql = "SELECT DISTINCT username FROM Contribution "
+                    + "WHERE wish_id = ?";
+
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setInt(1, wishId);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        contributors.add(rs.getString("username"));
+                    }
+                }
+            }
+
+            sql = "DELETE FROM Wish WHERE id = ?";
+
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setInt(1, wishId);
+                ps.executeUpdate();
+            }
+
+            c.commit();
+
+            return contributors;
+
+        } catch (SQLException e) {
+            c.rollback();
+            throw e;
+        }
+    }
+}
 }

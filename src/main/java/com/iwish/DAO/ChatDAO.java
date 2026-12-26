@@ -96,7 +96,7 @@ public class ChatDAO {
         }
     }
 
-    public static int saveMessage(
+    public static ChatMessage saveMessage(
             int chatId, String sender, String message)
             throws SQLException {
 
@@ -121,8 +121,37 @@ public class ChatDAO {
                     msgId = insertAndGetId(ps);
                 }
 
+                Timestamp timestamp;
+
+                String timeSql = "SELECT sent_at FROM Message "
+                        + "WHERE msg_id = ?";
+
+                try (PreparedStatement ps = con.prepareStatement(timeSql)) {
+
+                    ps.setInt(1, msgId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+                            throw new SQLException("Message not found");
+                        }
+
+                        timestamp = rs.getTimestamp("sent_at");
+
+                        if (timestamp == null) {
+                            throw new SQLException("Message timestamp missing");
+                        }
+                    }
+                }
+
                 con.commit();
-                return msgId;
+
+                return new ChatMessage(
+                        msgId,
+                        sender,
+                        message,
+                        timestamp.getTime()
+                );
 
             } catch (SQLException ex) {
                 con.rollback();
@@ -136,7 +165,7 @@ public class ChatDAO {
 
         List<ChatMessage> messages = new ArrayList<>();
 
-        String sql = "SELECT msg_id, sender, text FROM Message "
+        String sql = "SELECT msg_id, sender, text, sent_at FROM Message "
                 + "WHERE chat_id = ? ORDER BY msg_id";
 
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -146,10 +175,14 @@ public class ChatDAO {
             try (ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
+
+                    Timestamp timestamp = rs.getTimestamp("sent_at");
+
                     messages.add(new ChatMessage(
                             rs.getInt("msg_id"),
                             rs.getString("sender"),
-                            rs.getString("text")
+                            rs.getString("text"),
+                            timestamp == null ? null : timestamp.getTime()
                     ));
                 }
             }

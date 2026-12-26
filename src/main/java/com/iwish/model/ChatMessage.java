@@ -5,11 +5,18 @@ public class ChatMessage {
     private final int messageId;
     private final String sender;
     private final String message;
+    private final Long sentAt;
 
     public ChatMessage(int messageId, String sender, String message) {
+        this(messageId, sender, message, null);
+    }
+
+    public ChatMessage(int messageId, String sender,
+                       String message, Long sentAt) {
         this.messageId = messageId;
         this.sender = sender;
         this.message = message;
+        this.sentAt = sentAt;
     }
 
     public int getMessageId() {
@@ -22,5 +29,9 @@ public class ChatMessage {
 
     public String getMessage() {
         return message;
+    }
+
+    public Long getSentAt() {
+        return sentAt;
     }
 }

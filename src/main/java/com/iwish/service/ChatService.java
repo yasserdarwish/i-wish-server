@@ -10,6 +10,7 @@ import com.iwish.DAO.FriendshipDAO;
 import java.sql.SQLException;
 import com.iwish.util.JsonUtil;
 import java.util.List;
+import com.iwish.model.ChatMessage;
 
 public class ChatService {
 
@@ -31,17 +32,18 @@ public class ChatService {
                     sender, destination
             );
 
-            int messageId = ChatDAO.saveMessage(
+            ChatMessage savedMessage = ChatDAO.saveMessage(
                     chatId, sender, message
             );
 
+            int messageId = savedMessage.getMessageId();
             JsonObject data = new JsonObject();
 
             data.addProperty("event", "PRIVATE_MESSAGE_RECEIVED");
             data.addProperty("sender", sender);
             data.addProperty("message", message);
             data.addProperty("messageId", messageId);
-
+            data.addProperty("sentAt", savedMessage.getSentAt());
             ClientHandler receiver = OnlineClients.getClient(destination);
 
             boolean delivered = receiver != null
@@ -51,7 +53,7 @@ public class ChatService {
 
             JsonObject result = new JsonObject();
             result.addProperty("messageId", messageId);
-
+            result.addProperty("sentAt", savedMessage.getSentAt());
             return new Response(
                     true,
                     delivered ? "Message forwarded" : "Message saved",
@@ -78,8 +80,11 @@ public class ChatService {
                         false, "Invalid group or membership", null);
             }
 
-            int messageId
-                    = ChatDAO.saveMessage(chatId, sender, message);
+            ChatMessage savedMessage = ChatDAO.saveMessage(
+                    chatId, sender, message
+            );
+
+            int messageId = savedMessage.getMessageId();
 
             JsonObject data = new JsonObject();
 
@@ -88,7 +93,7 @@ public class ChatService {
             data.addProperty("sender", sender);
             data.addProperty("message", message);
             data.addProperty("messageId", messageId);
-
+            data.addProperty("sentAt", savedMessage.getSentAt());
             for (String member : members) {
 
                 if (member.equals(sender)) {
@@ -107,7 +112,7 @@ public class ChatService {
 
             JsonObject result = new JsonObject();
             result.addProperty("messageId", messageId);
-
+            result.addProperty("sentAt", savedMessage.getSentAt());
             return new Response(true, "Message saved", result);
 
         } catch (NumberFormatException ex) {
