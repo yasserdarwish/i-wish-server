@@ -20,7 +20,7 @@ import java.util.List;
 public class NotificationDAO {
 
     public static List<Notification> getNotifications(String username) throws SQLException {
-        String sql = "Select * From NOTIFICATION WHERE USERNAME = ?";
+        String sql = "Select * From NOTIFICATION WHERE USERNAME = ? ORDER BY NTF_ID DESC";
 
         List<Notification> notifications = new ArrayList<>();
 

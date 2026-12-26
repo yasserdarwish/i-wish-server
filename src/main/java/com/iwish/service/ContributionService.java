@@ -36,16 +36,16 @@ public class ContributionService {
         }
 
         try {
-//            NotificationDAO.create(
-//                    result.owner,
-//                    username + " contributed $" + money(amount) + " to " + result.itemName,
-//                    "Contribution",
-//                    null);
+            NotificationDAO.create(
+                    result.owner,
+                    username + " contributed $" + money(amount) + " to " + result.itemName,
+                    "Contribution",
+                    null);
 
             if (result.funded) {
                 NotificationDAO.create(
                         result.owner,
-                        result.itemName + " is fully funded. Your friends came through!",
+                        "Your " + result.itemName + " is fully funded. Your friends came through!",
                         "Gift",
                         celebrationVideo());
 
@@ -102,6 +102,6 @@ public class ContributionService {
     }
 
     private static String celebrationVideo() {
-        return null;
+        return "C:\\Users\\mryas\\Desktop\\Meme.mp4";
     }
 }
