@@ -108,7 +108,7 @@ public class ItemCatalogController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-         updateServerControls(true);
+        updateServerControls(true);
         Platform.runLater(() -> {
             Stage stage = (Stage) root.getScene().getWindow();
             stage.setOnCloseRequest(event -> {
@@ -274,7 +274,7 @@ public class ItemCatalogController implements Initializable {
         FileChooser fc = new FileChooser();
         fc.setTitle("Choose item image");
         fc.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif","*.webp"));
+                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
 
         File file = fc.showOpenDialog(itemImageField.getScene().getWindow());
         if (file == null) {
@@ -405,10 +405,8 @@ public class ItemCatalogController implements Initializable {
     }
 
     private void showError(String msg) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Error");
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
+        Window owner = catalogRows.getScene().getWindow();
+        AlertDialogController.showError(owner, "Error", msg);
 
     }
 

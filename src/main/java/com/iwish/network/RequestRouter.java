@@ -70,17 +70,9 @@ public class RequestRouter {
                         Item.class
                 );
 
-                try {
-                    return ItemService.updateItem(item);
-                } catch (SQLException ex) {
-                    System.getLogger(RequestRouter.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-                    return new Response(
-                            false,
-                            "Failed to update item",
-                            null
-                    );
-                }
+                return ItemService.updateItem(item);
             }
+
             case DELETE_ITEM: {
                 JsonObject data = request.getData();
 

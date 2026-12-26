@@ -93,9 +93,10 @@ public class DeleteCatalogItemDialogController implements Initializable {
 
             } else {
 
-                dialogSubtitle.setText(response.getMessage());
-                dialogSubtitle.setStyle("-fx-text-fill: -danger-ink;");
-                deleteItemButton.setDisable(true);
+                Window owner = dialogCard.getScene().getWindow();
+                AlertDialogController.showError(owner, "Error", response.getMessage());
+                close();
+
             }
         } catch (SQLException ex) {
             System.getLogger(DeleteCatalogItemDialogController.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
