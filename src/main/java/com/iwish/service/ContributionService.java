@@ -35,14 +35,12 @@ public class ContributionService {
             return new Response(false, result.error, null);
         }
 
-        // Notifications are best effort: if one fails, the money has already
-        // moved and we do not undo it for a missing message.
         try {
-            NotificationDAO.create(
-                    result.owner,
-                    username + " contributed $" + money(amount) + " to " + result.itemName,
-                    "Contribution",
-                    null);
+//            NotificationDAO.create(
+//                    result.owner,
+//                    username + " contributed $" + money(amount) + " to " + result.itemName,
+//                    "Contribution",
+//                    null);
 
             if (result.funded) {
                 NotificationDAO.create(
@@ -51,11 +49,9 @@ public class ContributionService {
                         "Gift",
                         celebrationVideo());
 
-                NotificationDAO.create(
-                        username,
-                        "The " + result.itemName + " for " + result.owner + " is fully funded",
-                        "Gift",
-                        null);
+                for (String contributor : contributors(result.wishId, result.owner)) {
+                    NotificationDAO.create(contributor, "The " + result.itemName + " for " + result.owner + " is fully funded", "Gift", null);
+                }
             }
         } catch (SQLException ignored) {
             System.getLogger(ContributionService.class.getName())
@@ -77,6 +73,16 @@ public class ContributionService {
         return new Response(true, message, data);
     }
 
+    private static java.util.Set<String> contributors(int wishId, String owner) throws SQLException {
+        java.util.Set<String> names = new java.util.LinkedHashSet<>();
+        for (String[] row : ContributionDAO.getByWish(wishId)) {
+            if (!row[0].equalsIgnoreCase(owner)) {
+                names.add(row[0]);
+            }
+        }
+        return names;
+    }
+
     public static Response getContributions(int wishId) throws SQLException {
 
         if (wishId <= 0) {
@@ -95,10 +101,7 @@ public class ContributionService {
         return String.format("%.2f", amount);
     }
 
-    /**
-     * Path of the clip the receiver's notification plays. Change it to yours.
-     */
     private static String celebrationVideo() {
-        return null; // e.g. "C:/i-wish/videos/celebration.mp4"
+        return null;
     }
 }

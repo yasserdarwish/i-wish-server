@@ -42,9 +42,6 @@ public class ContributionDAO {
             double collected;
             String status;
 
-            // Lock the wish row first. Two people contributing at the same
-            // moment now queue up here instead of both reading 60 and both
-            // writing 75.
             String lockSql = "SELECT username, item_id, collected_amount, status "
                     + "FROM Wish WHERE id = ? FOR UPDATE WITH RS";
 
