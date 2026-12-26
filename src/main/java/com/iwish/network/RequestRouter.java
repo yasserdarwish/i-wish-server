@@ -387,6 +387,10 @@ public class RequestRouter {
 
                 return response;
             }
+            case LOGOUT: {
+                handler.unregisterUser();
+                return new Response(true, "Signed out", null);
+            }
             case GET_PRIVATE_MESSAGES: {
 
                 if (handler.getUsername() == null) {
