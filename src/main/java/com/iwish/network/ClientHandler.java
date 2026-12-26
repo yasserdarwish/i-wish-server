@@ -22,14 +22,12 @@ import java.nio.charset.StandardCharsets;
 public class ClientHandler implements Runnable {
 
     private final Socket socket;
-    //Initialized value is visible to the other threads during our test.
     private volatile PrintWriter output;
     private String username;
 
     public ClientHandler(Socket socket) {
         this.socket = socket;
     }
-    //keep messages seperate
 
     public synchronized boolean sendResponse(Response response) {
 
@@ -38,16 +36,13 @@ public class ClientHandler implements Runnable {
         }
 
         output.println(JsonUtil.toJson(response));
-//return true if no errors 
-//check error to detect problem since PrintWriter doesn't throw exceptions
+
         return !output.checkError();
     }
-//allows other classes to identify which user made a request.
 
     public String getUsername() {
         return username;
     }
-    //for later (login)
 
     public boolean registerUser(String username) {
 
@@ -95,13 +90,20 @@ public class ClientHandler implements Runnable {
         } catch (IOException ex) {
             System.out.println("Client disconnected.");
         } finally {
+            ServerManager.removeClient(this);
             unregisterUser();
-
             try {
                 socket.close();
             } catch (IOException ex) {
                 System.err.println("Error closing client socket.");
             }
+        }
+    }
+
+    public void close() {
+        try {
+            socket.close();
+        } catch (IOException ignored) {
         }
     }
 
