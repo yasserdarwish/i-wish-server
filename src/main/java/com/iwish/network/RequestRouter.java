@@ -341,7 +341,7 @@ public class RequestRouter {
                 }
 
                 User authenticatedUser = JsonUtil.fromJson(
-                        response.getData().get("data"),
+                        response.getData(),
                         User.class
                 );
 
