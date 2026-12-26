@@ -10,7 +10,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -85,15 +87,15 @@ public class WishDAO {
         }
     }
     
-  public static void removeWish(String username, int itemId) throws SQLException {
-      String sql = "DELETE FROM WISH WHERE USERNAME = ? AND ITEM_ID = ?";
-      try (Connection c = getConnection();
-                  PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, username);
-      ps.setInt(2, itemId);
-              ps.executeUpdate();
-        }
+ public static boolean removeWish(String username, int itemId) throws SQLException {
+    String sql = "DELETE FROM WISH WHERE USERNAME = ? AND ITEM_ID = ?";
+    try (Connection c = getConnection();
+         PreparedStatement ps = c.prepareStatement(sql)) {
+        ps.setString(1, username);
+        ps.setInt(2, itemId);
+        return ps.executeUpdate() > 0;
     }
+}
     
     
 /*
@@ -126,6 +128,25 @@ public class WishDAO {
             }
         }
         return ids;
+    }
+    
+    
+    
+    public static Map<Integer, Double> getWishCollectedAmounts(String username) throws SQLException {
+       Map<Integer, Double> amounts = new HashMap<>();
+        String sql = "SELECT ITEM_ID, COALESCE(MAX(COLLECTED_AMOUNT), 0) AS COLLECTED "
+                   + "FROM WISH WHERE USERNAME = ? GROUP BY ITEM_ID";
+
+        try (Connection c = getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    amounts.put(rs.getInt("ITEM_ID"), rs.getDouble("COLLECTED"));
+                }
+            }
+        }
+        return amounts;
     }
     
     

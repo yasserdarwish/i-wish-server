@@ -18,6 +18,7 @@ import com.iwish.service.AuthService;
 import com.iwish.service.WishService;
 import com.iwish.util.JsonUtil;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -221,49 +222,56 @@ public class RequestRouter {
                 }
             }
 
-            case GET_WISHLIST: {
-                JsonObject data = request.getData();
+           case GET_WISHLIST: {
+    JsonObject data = request.getData();
 
-                if (data == null || !data.has("username")) {
-                    return new Response(false, "Missing username", null);
-                }
-                String username = data.get("username").getAsString();
+    if (data == null || !data.has("username")) {
+        return new Response(false, "Missing username", null);
+    }
+    String username = data.get("username").getAsString();
 
-                try {
-                    List<Integer> itemIds = WishDAO.getWishItemIds(username);
-                    
-                    //just to test error
-                    
-                    System.out.println("[SERVER] GET_WISHLIST user=" + username + " ids=" + itemIds); 
-                    
-                    
-                    
-                    
-                    JsonArray idsArray = new JsonArray();
-                    for (Integer id : itemIds) {
-                        idsArray.add(id);
-                    }
+    try {
+        List<Integer> itemIds = WishDAO.getWishItemIds(username);
+        Map<Integer, Double> collectedMap = WishDAO.getWishCollectedAmounts(username);
 
-                    JsonObject resData = new JsonObject();
-                    resData.add("itemIds", idsArray);
-                    return new Response(true, "Wishlist loaded", resData);
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                    return new Response(false, "Database error: " + e.getMessage(), null);
-                }
-            }
+        // just to test error
+        System.out.println("[SERVER] GET_WISHLIST user=" + username + " ids=" + itemIds);
+
+        JsonArray idsArray = new JsonArray();
+        JsonObject collectedObj = new JsonObject();
+        for (Integer id : itemIds) {
+            idsArray.add(id);
+            collectedObj.addProperty(String.valueOf(id), collectedMap.getOrDefault(id, 0.0));
+        }
+
+        JsonObject resData = new JsonObject();
+        resData.add("itemIds", idsArray);
+        resData.add("collectedAmounts", collectedObj);
+        return new Response(true, "Wishlist loaded", resData);
+    } catch (SQLException e) {
+        e.printStackTrace();
+        return new Response(false, "Database error: " + e.getMessage(), null);
+    }
+}
 
             case REMOVE_WISHLIST_ITEM: {
-
                 JsonObject data = request.getData();
+
+                if (data == null || !data.has("username") || !data.has("itemId")) {
+                    return new Response(false, "Missing username or itemId", null);
+                }
 
                 String username = data.get("username").getAsString();
                 int itemId = data.get("itemId").getAsInt();
                 try {
-                    WishService.removeWish(username, itemId);
-                    return new Response(true, "Removed", null);
+                    boolean removed = WishDAO.removeWish(username, itemId);
+                    if (removed) {
+                        return new Response(true, "Removed", null);
+                    }
+                    return new Response(false, "Could not remove item from wishlist", null);
                 } catch (SQLException e) {
-                    return new Response(false, e.getMessage(), null);
+                    e.printStackTrace();
+                    return new Response(false, "Database error: " + e.getMessage(), null);
                 }
             }
 
