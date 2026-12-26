@@ -18,12 +18,12 @@ import java.util.List;
  * @author Yasser
  */
 public class NotificationDAO {
-    
-    public static List<Notification> getNotifications(String username) throws SQLException{
+
+    public static List<Notification> getNotifications(String username) throws SQLException {
         String sql = "Select * From NOTIFICATION WHERE USERNAME = ?";
-        
+
         List<Notification> notifications = new ArrayList<>();
-        
+
         try (Connection con = Database.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, username);
@@ -37,12 +37,26 @@ public class NotificationDAO {
                     notification.setUserName(rs.getString("username"));
                     notification.setType(rs.getString("type"));
                     notification.setIsRead(rs.getInt("is_read"));
-
+                    notification.setVideoPath(rs.getString("video_path"));
                     notifications.add(notification);
                 }
             }
             return notifications;
-        } 
-        
+        }
+
+    }
+
+    public static void create(String username, String text, String type, String videoPath) throws SQLException {
+
+        String sql = "INSERT INTO Notification (text, username, video_path, type, is_read) "
+                + "VALUES (?, ?, ?, ?, 0)";
+
+        try (Connection con = Database.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, text);
+            ps.setString(2, username);
+            ps.setString(3, videoPath);
+            ps.setString(4, type);
+            ps.executeUpdate();
+        }
     }
 }
