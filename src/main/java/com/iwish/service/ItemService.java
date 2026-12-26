@@ -46,19 +46,25 @@ public class ItemService {
         }
     }
 
-    public static Response updateItem(Item item) throws SQLException {
-         try {
-            ItemDAO.update(item);
-
-            JsonObject data = new JsonObject();
-            data.add("item", gson.toJsonTree(item));
-
-            return new Response(true, "Item updated successfully", data);
-
-        } catch (SQLException e) {
-            return new Response(false, "Failed to update item: ", null);
+   public static Response updateItem(Item item) {
+    try {
+        if (!ItemDAO.update(item)) {
+            return new Response(false,
+                    "This item is in someone's wish list, so it cannot be edited.",
+                    null);
         }
+
+        JsonObject data = new JsonObject();
+        data.add("item", gson.toJsonTree(item));
+        return new Response(true, "Item updated successfully", data);
+
+    } catch (SQLException e) {
+        e.printStackTrace();
+        return new Response(false,
+                "Unable to edit the item due to a database error.",
+                null);
     }
+}
 
     public static Response deleteItem(int id) throws SQLException {
       try {

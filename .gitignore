@@ -31,3 +31,6 @@ nb-configuration.xml
 ### OS Generated ###
 .DS_Store
 Thumbs.db
+
+### Images ###
+/images/
