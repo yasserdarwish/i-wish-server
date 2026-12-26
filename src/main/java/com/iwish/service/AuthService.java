@@ -33,11 +33,14 @@ public class AuthService {
         
         try {
             User newUser = UserDAO.signin(user);
+            if (newUser == null){
+                return new Response(false, "User doesn't exist", null);
+            }
             JsonObject data = new JsonObject();
             data = JsonUtil.toJsonTree(newUser).getAsJsonObject();
             return new Response(true, "User successfully Resgistered", data);
         } catch (SQLException ex) {
-            return new Response(false, "Invalid Email or Password", null);
+            return new Response(false, "Couldn't connect to database", null);
         }   
     }
 }
