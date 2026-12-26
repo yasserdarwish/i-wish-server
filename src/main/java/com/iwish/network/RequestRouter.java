@@ -18,6 +18,7 @@ import com.iwish.service.WishService;
 import com.iwish.util.JsonUtil;
 import com.iwish.service.ChatService;
 import com.google.gson.JsonElement;
+import com.iwish.service.ContributionService;
 
 /**
  *
@@ -265,6 +266,35 @@ public class RequestRouter {
                     return new Response(false, "Failed to remove wish", null);
                 }
             }
+            
+            // ================= CONTRIBUTIONS =================
+            case CONTRIBUTE_TO_ITEM: {
+                JsonObject data = request.getData();
+
+                String username = data.get("username").getAsString();
+                int wishId = data.get("wishId").getAsInt();
+                double amount = data.get("amount").getAsDouble();
+
+                try {
+                    return ContributionService.contribute(username, wishId, amount);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Could not save your contribution", null);
+                }
+            }
+
+            case GET_CONTRIBUTIONS: {
+                JsonObject data = request.getData();
+                int wishId = data.get("wishId").getAsInt();
+
+                try {
+                    return ContributionService.getContributions(wishId);
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                    return new Response(false, "Could not load contributions", null);
+                }
+            }
+
 
             // ================= AUTH =================
             case REGISTER: {
@@ -281,14 +311,14 @@ public class RequestRouter {
                 return NotificationService.getNotifications(user);
             }
             case MARK_NOTIFICATION_READ: {
-                
+
             }
             default:
                 return new Response(false, "Request Failed", null);
 
         }
     }
-// ================= CHAT =================
+            // ================= CHAT =================
 
     public static Response router(Request request, ClientHandler handler) {
 
