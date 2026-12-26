@@ -11,12 +11,14 @@ import com.iwish.model.Wish;
 import com.iwish.util.JsonUtil;
 import java.sql.SQLException;
 import java.util.List;
+import com.iwish.DAO.NotificationDAO;
 
 /**
  *
  * @author youss
  */
 public class WishService {
+
     // Add an item to my wish list
     public static Response addWish(String username, int itemId)
             throws SQLException {
@@ -34,7 +36,7 @@ public class WishService {
 
             return new Response(result,
                     result ? "Added to your wish list"
-                           : "This item is already in your wish list",
+                            : "This item is already in your wish list",
                     null);
 
         } catch (SQLException e) {
@@ -46,6 +48,24 @@ public class WishService {
     }
 
     // Remove an item from my wish list
+//    public static Response removeWish(String username, int itemId)
+//            throws SQLException {
+//
+//        if (username == null || username.isBlank()) {
+//            return new Response(false, "Invalid username", null);
+//        }
+//
+//        if (itemId <= 0) {
+//            return new Response(false, "Invalid item", null);
+//        }
+//
+//        boolean result = WishDAO.removeWish(username, itemId);
+//
+//        return new Response(result,
+//                result ? "Removed from your wish list"
+//                       : "Cannot remove this wish. It was not found, or friends have already contributed",
+//                null);
+//    }
     public static Response removeWish(String username, int itemId)
             throws SQLException {
 
@@ -57,12 +77,28 @@ public class WishService {
             return new Response(false, "Invalid item", null);
         }
 
-        boolean result = WishDAO.removeWish(username, itemId);
+        List<String> contributors
+                = WishDAO.removeWishAndGetContributors(username, itemId);
 
-        return new Response(result,
-                result ? "Removed from your wish list"
-                       : "Cannot remove this wish. It was not found, or friends have already contributed",
-                null);
+        if (contributors == null) {
+            return new Response(false, "Wish not found", null);
+        }
+
+        for (String contributor : contributors) {
+
+            try {
+                NotificationDAO.create(
+                        contributor,
+                        username + " removed a wish you contributed to.",
+                        "Contribution",
+                        null
+                );
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return new Response(true, "Removed from your wish list", null);
     }
 
     // Get my wish list with the item details
@@ -94,5 +130,5 @@ public class WishService {
 
         return new Response(true, "Wish item ids retrieved successfully", data);
     }
-    
+
 }
