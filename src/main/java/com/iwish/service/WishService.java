@@ -12,6 +12,7 @@ import com.iwish.util.JsonUtil;
 import java.sql.SQLException;
 import java.util.List;
 import com.iwish.DAO.NotificationDAO;
+import java.util.Map;
 
 /**
  *
@@ -77,19 +78,22 @@ public class WishService {
             return new Response(false, "Invalid item", null);
         }
 
-        List<String> contributors
+        Map<String, Double> contributors
                 = WishDAO.removeWishAndGetContributors(username, itemId);
 
         if (contributors == null) {
             return new Response(false, "Wish not found", null);
         }
 
-        for (String contributor : contributors) {
+        for (Map.Entry<String, Double> contributor : contributors.entrySet()) {
 
             try {
                 NotificationDAO.create(
-                        contributor,
-                        username + " removed a wish you contributed to.",
+                        contributor.getKey(),
+                        username + " removed a wish you contributed to."
+                        + " Your refund amount is $"
+                        + String.format("%.2f", contributor.getValue())
+                        + ".",
                         "Contribution",
                         null
                 );
