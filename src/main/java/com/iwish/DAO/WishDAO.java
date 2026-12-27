@@ -13,6 +13,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  *
@@ -33,7 +35,8 @@ public class WishDAO {
             throw e;
         }
     }
-        // added to get wishlist directly
+    // added to get wishlist directly
+
     public static List<Wish> getByUser(String username) throws SQLException {
         List<Wish> list = new ArrayList<>();
         String sql = "SELECT w.id, w.username, w.item_id, w.collected_amount, w.status, "
@@ -64,7 +67,7 @@ public class WishDAO {
         }
         return list;
     }
-   
+
     // edited to return boolean
     public static boolean removeWish(String username, int itemId) throws SQLException {
         String sql = "DELETE FROM WISH WHERE USERNAME = ? AND ITEM_ID = ?";
@@ -88,65 +91,71 @@ public class WishDAO {
         }
         return ids;
     }
-public static List<String> removeWishAndGetContributors(
-        String username, int itemId) throws SQLException {
 
-    List<String> contributors = new ArrayList<>();
+    public static Map<String, Double> removeWishAndGetContributors(
+            String username, int itemId) throws SQLException {
 
-    try (Connection c = getConnection()) {
+        Map<String, Double> contributors = new HashMap<>();
 
-        c.setAutoCommit(false);
+        try (Connection c = getConnection()) {
 
-        try {
-            int wishId;
+            c.setAutoCommit(false);
 
-            String sql = "SELECT id FROM Wish "
-                    + "WHERE username = ? AND item_id = ? "
-                    + "FOR UPDATE WITH RS";
+            try {
+                int wishId;
 
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setString(1, username);
-                ps.setInt(2, itemId);
+                String sql = "SELECT id FROM Wish "
+                        + "WHERE username = ? AND item_id = ? "
+                        + "FOR UPDATE WITH RS";
 
-                try (ResultSet rs = ps.executeQuery()) {
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setString(1, username);
+                    ps.setInt(2, itemId);
 
-                    if (!rs.next()) {
-                        c.rollback();
-                        return null;
-                    }
+                    try (ResultSet rs = ps.executeQuery()) {
 
-                    wishId = rs.getInt("id");
-                }
-            }
+                        if (!rs.next()) {
+                            c.rollback();
+                            return null;
+                        }
 
-            sql = "SELECT DISTINCT username FROM Contribution "
-                    + "WHERE wish_id = ?";
-
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setInt(1, wishId);
-
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        contributors.add(rs.getString("username"));
+                        wishId = rs.getInt("id");
                     }
                 }
+
+                sql = "SELECT username, SUM(amount) AS total\n"
+                        + "FROM Contribution\n"
+                        + "WHERE wish_id = ?\n"
+                        + "GROUP BY username";
+
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setInt(1, wishId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            contributors.put(
+                                    rs.getString("username"),
+                                    rs.getDouble("total")
+                            );
+                        }
+                    }
+                }
+
+                sql = "DELETE FROM Wish WHERE id = ?";
+
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setInt(1, wishId);
+                    ps.executeUpdate();
+                }
+
+                c.commit();
+
+                return contributors;
+
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
             }
-
-            sql = "DELETE FROM Wish WHERE id = ?";
-
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setInt(1, wishId);
-                ps.executeUpdate();
-            }
-
-            c.commit();
-
-            return contributors;
-
-        } catch (SQLException e) {
-            c.rollback();
-            throw e;
         }
     }
-}
 }
