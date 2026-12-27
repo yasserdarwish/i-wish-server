@@ -35,7 +35,8 @@ public class NotificationService {
 
             return new Response(true, "You have " + notifications.size() + " Notifications", data);
         } catch (SQLException ex) {
-            return new Response(false, "Can't reach your notifications", null);
+            ex.printStackTrace();
+            return new Response(false, "Could not load notifications", null);
         }
 
     }
