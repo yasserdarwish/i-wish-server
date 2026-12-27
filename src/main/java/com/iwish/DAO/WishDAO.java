@@ -49,7 +49,7 @@ public class WishDAO {
                             rs.getInt("item_id"),
                             rs.getString("name"),
                             rs.getDouble("price"),
-                            rs.getString("image"),
+                            rs.getBytes("image"),
                             rs.getString("path"));
 
                     list.add(new Wish(

@@ -42,6 +42,7 @@ public class ItemService {
             return new Response(true, "Item added successfully", data);
 
         } catch (SQLException e) {
+            System.out.println(e);
             return new Response(false, "Failed to add item: ", null);
         }
     }

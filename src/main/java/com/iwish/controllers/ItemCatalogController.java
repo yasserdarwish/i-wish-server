@@ -20,6 +20,13 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 import java.sql.SQLException;
 import java.util.ResourceBundle;
 import javafx.application.Platform;
@@ -40,11 +47,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -105,6 +110,7 @@ public class ItemCatalogController implements Initializable {
     ServerManager serverManager = new ServerManager();
 
     private Item editingItem = null;
+    private byte[] imageBytes;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -265,7 +271,8 @@ public class ItemCatalogController implements Initializable {
         editingItem = item;
         itemNameField.setText(item.getName());
         itemPriceField.setText(String.valueOf(item.getPrice()));
-        itemImageField.setText(item.getImage() == null ? "" : item.getImage());
+        imageBytes = item.getImage();
+        itemImageField.setText(imageBytes == null ? "" : "Current image");
         addItemButton.setText("Save changes");
     }
 
@@ -281,13 +288,40 @@ public class ItemCatalogController implements Initializable {
             return;   // admin pressed Cancel
         }
         try {
-            Path dir = Paths.get("images");
-            Files.createDirectories(dir);
-            Path target = dir.resolve(System.currentTimeMillis() + "_" + file.getName());
-            Files.copy(file.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
-            itemImageField.setText(target.toString());
+            BufferedImage src = ImageIO.read(file);
+
+            if (src == null) {
+                showError("Please choose a PNG, JPG or GIF image.");
+                return;
+            }
+
+            double scale = Math.min(1.0, 500.0 / Math.max(src.getWidth(), src.getHeight()));
+            int w = Math.max(1, (int) (src.getWidth() * scale));
+            int h = Math.max(1, (int) (src.getHeight() * scale));
+
+            BufferedImage small = new BufferedImage(
+                    w, h, BufferedImage.TYPE_INT_RGB
+            );
+
+            Graphics2D g = small.createGraphics();
+
+            g.drawImage(
+                    src.getScaledInstance(w, h, java.awt.Image.SCALE_SMOOTH),
+                    0, 0, java.awt.Color.WHITE, null
+            );
+
+            g.dispose();
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+            ImageIO.write(small, "jpg", out);
+
+            imageBytes = out.toByteArray();
+
+            itemImageField.setText(file.getName());
+
         } catch (IOException e) {
-            showError("Could not copy image: " + e.getMessage());
+            showError("Could not read image: " + e.getMessage());
         }
     }
 
@@ -298,20 +332,18 @@ public class ItemCatalogController implements Initializable {
             return;
         }
         String name = itemNameField.getText().trim();
-        String img = itemImageField.getText().trim();
         double price = Double.parseDouble(itemPriceField.getText().trim());
         Response response;
         try {
             if (editingItem == null) {
                 response = ItemService.addItem(
-                        new Item(0, name, price, img, null)
+                        new Item(0, name, price, imageBytes, null)
                 );
             } else {
 
                 editingItem.setName(name);
                 editingItem.setPrice(price);
-                editingItem.setImage(img);
-
+                editingItem.setImage(imageBytes);
                 response = ItemService.updateItem(editingItem);
             }
             if (response.isSuccess()) {
@@ -349,10 +381,12 @@ public class ItemCatalogController implements Initializable {
         itemNameField.clear();
         itemPriceField.clear();
         itemImageField.clear();
+        imageBytes = null;
     }
 
-    private StackPane buildThumb(String path) {
+    private StackPane buildThumb(byte[] data) {
         final double SIZE = 44;
+        Image img = loadImage(data);
 
         StackPane box = new StackPane();
         box.setMinSize(SIZE, SIZE);
@@ -360,7 +394,6 @@ public class ItemCatalogController implements Initializable {
         box.setMaxSize(SIZE, SIZE);
         box.setStyle("-fx-background-color: #f1ecfb; -fx-background-radius: 10;");
 
-        Image img = loadImage(path, SIZE);
         if (img != null) {
             ImageView iv = new ImageView(img);
             iv.setFitWidth(SIZE);
@@ -386,23 +419,12 @@ public class ItemCatalogController implements Initializable {
         return box;
     }
 
-    private Image loadImage(String s, double size) {
-        if (s == null || s.isBlank()) {
-            return null;
-        }
-
-        String url;
-        if (s.startsWith("http")) {
-            url = s;
-        } else {
-            File f = new File(s);
-            if (!f.exists()) {
-                return null;
-            }
-            url = f.toURI().toString();
-        }
-        return new Image(url, size * 2, size * 2, true, true, true);
+   private Image loadImage(byte[] data) {
+    if (data == null || data.length == 0) {
+        return null;
     }
+    return new Image(new java.io.ByteArrayInputStream(data));
+}
 
     private void showError(String msg) {
         Window owner = catalogRows.getScene().getWindow();
@@ -444,15 +466,8 @@ public class ItemCatalogController implements Initializable {
         }
 
         // ---- image ----
-        if (img.isEmpty()) {
-            ok &= showFieldError(itemImageField, imageError, "Image is required. Use Browse or paste a link.");
-        } else {
-            boolean isWeb = img.startsWith("http://") || img.startsWith("https://");
-            if (img.length() > 500) {
-                ok &= showFieldError(itemImageField, imageError, "Image path is too long");
-            } else if (!isWeb && !new File(img).isFile()) {
-                ok &= showFieldError(itemImageField, imageError, "File not found. Use Browse or a valid link.");
-            }
+        if (imageBytes == null) {
+            ok &= showFieldError(itemImageField, imageError, "Image is required. Use Browse.");
         }
         return ok;
     }

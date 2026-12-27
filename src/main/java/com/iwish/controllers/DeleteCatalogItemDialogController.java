@@ -83,7 +83,6 @@ public class DeleteCatalogItemDialogController implements Initializable {
             response = ItemService.deleteItem(item.getId());
             if (response.isSuccess()) {
 
-                deleteImageFile(item.getImage());
 
                 if (onDeleted != null) {
                     onDeleted.run();
