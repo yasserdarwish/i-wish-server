@@ -258,7 +258,7 @@ public class RequestRouter {
                     return new Response(false, "Failed to remove wish", null);
                 }
             }
-            
+
             // ================= CONTRIBUTIONS =================
             case CONTRIBUTE_TO_ITEM: {
                 JsonObject data = request.getData();
@@ -287,7 +287,6 @@ public class RequestRouter {
                 }
             }
 
-
             // ================= AUTH =================
             case REGISTER: {
                 User user = JsonUtil.fromJson(request.getData(), User.class);
@@ -306,11 +305,12 @@ public class RequestRouter {
 
             }
             default:
+
                 return new Response(false, "Request Failed", null);
 
         }
     }
-            // ================= CHAT =================
+    // ================= CHAT =================
 
     public static Response router(Request request, ClientHandler handler) {
 
@@ -447,7 +447,12 @@ public class RequestRouter {
                 );
 
             default:
-                return router(request);
+
+                Response response = router(request);
+                if (response.isSuccess()) {
+                    pushEvent(request, handler);
+                }
+                return response;
         }
     }
 
@@ -463,5 +468,41 @@ public class RequestRouter {
                 && field.isJsonPrimitive()
                 && field.getAsJsonPrimitive().isString()
                 && !field.getAsString().isBlank();
+    }
+
+    private static void pushEvent(Request request, ClientHandler handler) {
+        switch (request.getType()) {
+
+            case ADD_ITEM:
+            case UPDATE_ITEM:
+            case DELETE_ITEM:
+                ServerManager.broadcast(event("ItemCatalog_CHANGED"));
+                break;
+            case SEND_FRIEND_REQUEST:
+            case ACCEPT_FRIEND_REQUEST:
+            case REJECT_FRIEND_REQUEST:
+            case REMOVE_FRIEND: {
+                String a = request.getData().get("requester").getAsString();
+                String b = request.getData().get("receiver").getAsString();
+                // notify both
+                ServerManager.sendTo(a, event("FRIENDS_CHANGED"));
+                ServerManager.sendTo(b, event("FRIENDS_CHANGED"));
+                break;
+            }
+            case ADD_WISHLIST_ITEM:
+            case REMOVE_WISHLIST_ITEM:
+            case CONTRIBUTE_TO_ITEM:
+                ServerManager.broadcast(event("WISHLIST_CHANGED"));
+                ServerManager.broadcast(event("NOTIFICATIONS_CHANGED"));
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static Response event(String name) {
+        JsonObject data = new JsonObject();
+        data.addProperty("event", name);
+        return new Response(true, name, data);
     }
 }
