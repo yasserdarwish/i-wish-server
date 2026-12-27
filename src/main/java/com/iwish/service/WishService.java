@@ -48,25 +48,6 @@ public class WishService {
         }
     }
 
-    // Remove an item from my wish list
-//    public static Response removeWish(String username, int itemId)
-//            throws SQLException {
-//
-//        if (username == null || username.isBlank()) {
-//            return new Response(false, "Invalid username", null);
-//        }
-//
-//        if (itemId <= 0) {
-//            return new Response(false, "Invalid item", null);
-//        }
-//
-//        boolean result = WishDAO.removeWish(username, itemId);
-//
-//        return new Response(result,
-//                result ? "Removed from your wish list"
-//                       : "Cannot remove this wish. It was not found, or friends have already contributed",
-//                null);
-//    }
     public static Response removeWish(String username, int itemId)
             throws SQLException {
 
@@ -94,7 +75,7 @@ public class WishService {
                         + " Your refund amount is $"
                         + String.format("%.2f", contributor.getValue())
                         + ".",
-                        "Contribution",
+                        "Deletion",
                         null
                 );
             } catch (SQLException e) {
