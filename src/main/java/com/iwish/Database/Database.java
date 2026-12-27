@@ -12,14 +12,10 @@ import com.iwish.model.Item;
 import java.sql.*;
 
 public class Database {
+ private static final String URL = "jdbc:derby:iwishdb";
 
-   public static Connection getConnection() throws SQLException {
+    public static Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(URL, "root", "root");
+    }  
 
-    return DriverManager.getConnection(
-        "jdbc:derby://localhost:1527/I-Wish DB",
-        "root",
-        "root"
-    );
-
-}
 }
