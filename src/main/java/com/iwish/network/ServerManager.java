@@ -4,6 +4,8 @@
  */
 package com.iwish.network;
 
+import com.google.gson.JsonObject;
+import com.iwish.model.Response;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -80,8 +82,23 @@ public class ServerManager {
     public boolean isRunning() {
         return running;
     }
-
+    public static void notifyCatalogChanged() {
+    JsonObject data = new JsonObject();
+    data.addProperty("event", "ItemCatalog_CHANGED");
+    broadcast(new Response(true, "ItemCatalog_CHANGED", data));
+}
     static void removeClient(ClientHandler handler) {
         clients.remove(handler);
     }
+    static void sendTo(String username, Response event) {
+    for (ClientHandler c : clients) {
+        if (username.equals(c.getUsername())) c.sendResponse(event);
+    }
+}
+
+static void broadcast(Response event) {
+    for (ClientHandler c : clients) {
+        if (c.getUsername() != null) c.sendResponse(event);
+    }
+}
 }

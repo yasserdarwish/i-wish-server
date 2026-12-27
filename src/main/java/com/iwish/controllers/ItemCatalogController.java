@@ -345,6 +345,7 @@ public class ItemCatalogController implements Initializable {
                 editingItem.setPrice(price);
                 editingItem.setImage(imageBytes);
                 response = ItemService.updateItem(editingItem);
+
             }
             if (response.isSuccess()) {
 
@@ -353,6 +354,7 @@ public class ItemCatalogController implements Initializable {
 
                 clearForm();
                 refreshCatalog();
+                ServerManager.notifyCatalogChanged();
 
             } else {
 

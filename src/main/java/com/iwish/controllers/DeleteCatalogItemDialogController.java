@@ -6,6 +6,7 @@ package com.iwish.controllers;
 
 import com.iwish.model.Item;
 import com.iwish.model.Response;
+import com.iwish.network.ServerManager;
 import com.iwish.service.ItemService;
 import java.io.IOException;
 import java.net.URL;
@@ -82,7 +83,7 @@ public class DeleteCatalogItemDialogController implements Initializable {
         try {
             response = ItemService.deleteItem(item.getId());
             if (response.isSuccess()) {
-
+                ServerManager.notifyCatalogChanged();
 
                 if (onDeleted != null) {
                     onDeleted.run();
