@@ -1,5 +1,6 @@
 package com.iwish;
 
+import com.iwish.Database.Database;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -22,6 +23,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
+        Database.initSchema();
         try {
             instanceLock = new java.net.ServerSocket(
                     5006, 1, getLoopbackAddress());
