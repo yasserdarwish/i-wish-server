@@ -29,7 +29,7 @@ public class ItemDAO {
                         rs.getInt("id"),
                         rs.getString("name"),
                         rs.getDouble("price"),
-                        rs.getString("image"),
+                        rs.getBytes("image"),
                         rs.getString("path")));      // null in DB -> null in Java
             }
         }
@@ -42,7 +42,7 @@ public class ItemDAO {
         try (Connection c = getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, i.getName());
             ps.setDouble(2, i.getPrice());
-            ps.setString(3, i.getImage());
+            ps.setBytes(3, i.getImage());
             ps.setString(4, i.getPath());        // null
             ps.executeUpdate();
         }
@@ -56,7 +56,7 @@ public class ItemDAO {
         try (Connection c = getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, i.getName());
             ps.setDouble(2, i.getPrice());
-            ps.setString(3, i.getImage());
+            ps.setBytes(3, i.getImage());
             ps.setInt(4, i.getId());
             ps.setInt(5, i.getId());
             return ps.executeUpdate() > 0;   // false = nothing was updated
