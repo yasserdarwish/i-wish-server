@@ -40,17 +40,23 @@ public class ContributionService {
                     result.owner,
                     username + " contributed $" + money(amount) + " to " + result.itemName,
                     "Contribution",
-                    null);
+                    null,
+                    result.wishId,
+                    result.itemName);
 
             if (result.funded) {
                 NotificationDAO.create(
                         result.owner,
                         "Your " + result.itemName + " is fully funded. Your friends came through!",
                         "Gift",
-                        celebrationVideo());
+                        celebrationVideo(),
+                        result.wishId,
+                        result.itemName);
 
                 for (String contributor : contributors(result.wishId, result.owner)) {
-                    NotificationDAO.create(contributor, "The " + result.itemName + " for " + result.owner + " is fully funded", "Gift", null);
+                    NotificationDAO.create(contributor, "The " + result.itemName + " for " + result.owner + " is fully funded", "Gift", null,
+                            result.wishId,
+                            result.itemName);
                 }
             }
         } catch (SQLException ignored) {
