@@ -4,7 +4,7 @@ module com.iwish {
     requires java.base;
     requires java.desktop;
     requires java.sql;
-    requires org.apache.derby.server;
+    requires org.apache.derby.engine;
     
     requires com.google.gson;
   
