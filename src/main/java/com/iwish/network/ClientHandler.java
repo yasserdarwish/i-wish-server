@@ -1,0 +1,110 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.iwish.network;
+
+import com.iwish.model.Request;
+import com.iwish.model.Response;
+import com.iwish.util.JsonUtil;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+
+/**
+ *
+ * @author Yasser
+ */
+public class ClientHandler implements Runnable {
+
+    private final Socket socket;
+    private volatile PrintWriter output;
+    private String username;
+
+    public ClientHandler(Socket socket) {
+        this.socket = socket;
+    }
+
+    public synchronized boolean sendResponse(Response response) {
+
+        if (output == null) {
+            return false;
+        }
+
+        output.println(JsonUtil.toJson(response));
+
+        return !output.checkError();
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public boolean registerUser(String username) {
+
+        if (this.username != null) {
+            return false;
+        }
+
+        if (OnlineClients.register(username, this)) {
+            this.username = username;
+            return true;
+        }
+
+        return false;
+    }
+
+    public void unregisterUser() {
+
+        if (username != null) {
+            OnlineClients.remove(username, this);
+            username = null;
+        }
+    }
+
+    @Override
+    public void run() {
+
+        try {
+            BufferedReader input = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(),
+                            StandardCharsets.UTF_8));
+
+            output = new PrintWriter(
+                    new OutputStreamWriter(socket.getOutputStream(),
+                            StandardCharsets.UTF_8), true);
+            String json;
+
+            while ((json = input.readLine()) != null) {
+                Request request = JsonUtil.fromJson(json, Request.class);
+                // Response response = RequestRouter.router(request);
+                Response response = RequestRouter.router(request, this);
+                //  output.println(JsonUtil.toJson(response));
+                sendResponse(response);
+            }
+
+        } catch (IOException ex) {
+            System.out.println("Client disconnected.");
+        } finally {
+            ServerManager.removeClient(this);
+            unregisterUser();
+            try {
+                socket.close();
+            } catch (IOException ex) {
+                System.err.println("Error closing client socket.");
+            }
+        }
+    }
+
+    public void close() {
+        try {
+            socket.close();
+        } catch (IOException ignored) {
+        }
+    }
+
+}
